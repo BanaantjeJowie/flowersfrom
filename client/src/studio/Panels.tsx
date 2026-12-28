@@ -1,10 +1,11 @@
 // Studio side panels: flower library (left) and inspector (right).
 
-import { useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { motion } from 'framer-motion';
 import type { Catalog, FlowerType, BouquetDraft } from '../lib/types';
 import { FlowerSprite } from '../flowers';
-import { SOUND_MOODS } from '../lib/sound';
+import { SOUND_MOODS, previewMood, stopPreview, isPreviewing } from '../lib/sound';
+import { GiftBox, GIFTBOX_STYLES } from '../components/GiftBox';
 
 // ---------------------------------------------------------------- library
 
@@ -356,6 +357,45 @@ function SceneTab({ draft, catalog, patch }: InspectorProps): ReactElement {
           </div>
         )}
       </div>
+
+      <div>
+        <span className="ff-label">Gift box</span>
+        <div className="ff-box-grid">
+          {GIFTBOX_STYLES.map((b) => (
+            <button
+              key={b.key}
+              type="button"
+              className={`ff-box-option ${draft.giftbox.style === b.key ? 'ff-box-option-active' : ''}`}
+              onClick={() => patch({ giftbox: { ...draft.giftbox, style: b.key } })}
+              aria-label={`Gift box: ${b.label}`}
+              aria-pressed={draft.giftbox.style === b.key}
+              title={b.label}
+            >
+              <span className="ff-box-thumb">
+                <GiftBox opening={false} style={b.key} boxColor={draft.giftbox.color} ribbonColor={draft.giftbox.ribbonColor} preview />
+              </span>
+              <span className="ff-box-name">{b.label}</span>
+            </button>
+          ))}
+        </div>
+        <span className="ff-label" style={{ marginTop: 12, display: 'block' }}>Box colour</span>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+          {Array.from(new Set([...WRAP_COLORS, '#d9bf9c', '#c99a6c', '#3b3632', '#4c3f61'])).map((c) => (
+            <button key={c} type="button" className={`ff-swatch ${draft.giftbox.color === c ? 'ff-swatch-active' : ''}`}
+              style={{ background: c }} aria-label={`box colour ${c}`} onClick={() => patch({ giftbox: { ...draft.giftbox, color: c } })} />
+          ))}
+        </div>
+        <span className="ff-label" style={{ display: 'block' }}>Box ribbon</span>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {RIBBON_COLORS.map((c) => (
+            <button key={c} type="button" className={`ff-swatch ${draft.giftbox.ribbonColor === c ? 'ff-swatch-active' : ''}`}
+              style={{ background: c }} aria-label={`box ribbon colour ${c}`} onClick={() => patch({ giftbox: { ...draft.giftbox, ribbonColor: c } })} />
+          ))}
+        </div>
+        <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
+          The box the recipient opens — press <strong>Preview</strong> to see it in action.
+        </p>
+      </div>
     </div>
   );
 }
@@ -379,6 +419,21 @@ const ANIMATIONS: Array<{ key: BouquetDraft['animation']['style']; label: string
 ];
 
 function TextTab({ draft, patch }: InspectorProps): ReactElement {
+  const [auditioning, setAuditioning] = useState(false);
+  const auditionTimer = useRef<number | null>(null);
+  useEffect(() => () => { stopPreview(); if (auditionTimer.current) window.clearTimeout(auditionTimer.current); }, []);
+  const audition = () => {
+    const mood = draft.animation.soundMood ?? 'musicbox';
+    if (auditioning && isPreviewing()) {
+      stopPreview(); setAuditioning(false);
+      if (auditionTimer.current) window.clearTimeout(auditionTimer.current);
+      return;
+    }
+    previewMood(mood, 6);
+    setAuditioning(true);
+    if (auditionTimer.current) window.clearTimeout(auditionTimer.current);
+    auditionTimer.current = window.setTimeout(() => setAuditioning(false), 6300);
+  };
   const t = draft.typography;
   return (
     <div style={{ display: 'grid', gap: 16 }}>
@@ -508,7 +563,18 @@ function TextTab({ draft, patch }: InspectorProps): ReactElement {
 
         {draft.animation.sound !== false && (
           <>
-            <span className="ff-label" style={{ marginTop: 12, display: 'block' }}>Sound mood</span>
+            <span className="ff-label" style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span>Sound mood</span>
+              <button
+                type="button"
+                className="ff-btn ff-btn-ghost"
+                style={{ fontSize: 12, padding: '3px 10px' }}
+                onClick={audition}
+                title="Hear this mood: opening sounds + a few seconds of its music"
+              >
+                {auditioning ? '■ Stop' : '▶ Preview'}
+              </button>
+            </span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {SOUND_MOODS.map((m) => (
                 <button

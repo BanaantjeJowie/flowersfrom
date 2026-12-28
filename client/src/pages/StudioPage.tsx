@@ -29,6 +29,7 @@ const DEFAULT_DRAFT: BouquetDraft = {
   ribbon: { style: 'bow', color: '#c9747f' },
   typography: { fontFamily: 'display', fontSize: 'medium', color: '#5c4247', align: 'center', position: 'below', letterSpacing: 'normal' },
   animation: { style: 'fade', delay: 400, soundMood: 'musicbox' },
+  giftbox: { style: 'classic', color: '#fffaf6', ribbonColor: '#c9747f' },
   flowers: [],
 };
 
@@ -88,6 +89,11 @@ export function StudioPage(): ReactElement {
           ribbon: { style: b.ribbon.style as any, color: b.ribbon.color },
           typography: b.typography,
           animation: b.animation,
+          giftbox: b.giftbox ?? {
+            style: 'classic',
+            color: cat.vibes.find((v) => v.key === b.vibeKey)?.config.palette.card ?? '#fffaf6',
+            ribbonColor: b.ribbon.color,
+          },
           flowers: b.flowers.map((f) => ({
             kind: f.kind, flower: f.flower, variant: f.variant ?? '',
             x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.zIndex,
@@ -308,6 +314,7 @@ export function StudioPage(): ReactElement {
       ribbon: cfg.ribbon ?? d.ribbon,
       typography: cfg.typography ?? d.typography,
       animation: cfg.animation ?? d.animation,
+      giftbox: cfg.giftbox ?? d.giftbox,
       flowers: Array.isArray(cfg.flowers) ? cfg.flowers.map((f: any) => ({
         kind: f.kind, flower: f.flower, variant: f.variant ?? '',
         x: f.x, y: f.y, scale: f.scale ?? 1, rotation: f.rotation ?? 0, zIndex: f.zIndex ?? 0,
@@ -404,6 +411,7 @@ export function StudioPage(): ReactElement {
       ribbon: draft.ribbon,
       typography: draft.typography,
       animation: draft.animation,
+      giftbox: draft.giftbox,
       flowers: draft.flowers.map((f) => ({ ...f, colors: colorFor(f.flower, f.variant) })),
     };
   }, [catalog, draft, bgConfig, vibe, colorFor]);

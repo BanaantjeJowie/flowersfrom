@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { bouquetSchema, loginSchema, setupSchema, flowerPlacementSchema, registerSchema, accountSchema, inviteCreateSchema, animationSchema } from '../src/validation.js';
+import { bouquetSchema, loginSchema, setupSchema, flowerPlacementSchema, registerSchema, accountSchema, inviteCreateSchema, animationSchema, giftboxSchema } from '../src/validation.js';
 
 const validFlower = {
   kind: 'flower', flower: 'rose', variant: 'blush',
@@ -104,6 +104,16 @@ describe('account & invite schemas', () => {
     if (r.success) { assert.equal(r.data.expiresInDays, 7); assert.equal(r.data.note, ''); }
     assert.equal(inviteCreateSchema.safeParse({ expiresInDays: 99 }).success, false);
     assert.equal(inviteCreateSchema.safeParse({ expiresInDays: 0 }).success, false);
+  });
+});
+
+describe('giftbox schema', () => {
+  test('accepts the six box styles with hex colours, rejects anything else', () => {
+    for (const style of ['classic', 'round', 'slim', 'kraft', 'noir', 'parcel']) {
+      assert.ok(giftboxSchema.safeParse({ style, color: '#fffaf6', ribbonColor: '#c9747f' }).success, style);
+    }
+    assert.equal(giftboxSchema.safeParse({ style: 'hat', color: '#fffaf6', ribbonColor: '#c9747f' }).success, false);
+    assert.equal(giftboxSchema.safeParse({ style: 'classic', color: 'red', ribbonColor: '#c9747f' }).success, false);
   });
 });
 

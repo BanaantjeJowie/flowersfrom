@@ -29,6 +29,8 @@ export interface GiftSnapshot {
   ribbon: { style: string; color: string };
   typography: Record<string, unknown>;
   animation: Record<string, unknown>;
+  /** chosen gift box: { style, color, ribbonColor }; null/absent = legacy classic look */
+  giftbox?: { style: string; color: string; ribbonColor: string } | null;
   flowers: SnapshotFlower[];
 }
 
@@ -81,6 +83,7 @@ export async function buildSnapshot(bouquetId: number): Promise<GiftSnapshot> {
     ribbon: b.ribbon,
     typography: b.typography,
     animation: b.animation,
+    giftbox: b.giftbox ?? null,
     flowers,
   };
 }

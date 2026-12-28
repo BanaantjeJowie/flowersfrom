@@ -32,6 +32,14 @@ export const animationSchema = z.object({
   soundMood: z.enum(['musicbox', 'lullaby', 'waltz', 'starlight', 'playful']).optional(),
 });
 
+export const GIFTBOX_STYLES = ['classic', 'round', 'slim', 'kraft', 'noir', 'parcel'] as const;
+
+export const giftboxSchema = z.object({
+  style: z.enum(GIFTBOX_STYLES),
+  color: hexColor,
+  ribbonColor: hexColor,
+});
+
 export const bouquetSchema = z.object({
   title: z.string().min(1).max(120),
   recipientName: z.string().max(80).default(''),
@@ -45,6 +53,7 @@ export const bouquetSchema = z.object({
   ribbon: z.object({ style: z.enum(['none', 'bow', 'ribbon', 'twine']), color: hexColor }),
   typography: typographySchema,
   animation: animationSchema,
+  giftbox: giftboxSchema.nullable().optional(),
   flowers: z.array(flowerPlacementSchema).max(80),
 });
 

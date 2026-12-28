@@ -96,6 +96,14 @@ export interface AnimationConfig {
   soundMood?: SoundMood;
 }
 
+export type GiftboxStyle = 'classic' | 'round' | 'slim' | 'kraft' | 'noir' | 'parcel';
+
+export interface GiftboxConfig {
+  style: GiftboxStyle;
+  color: string;       // box paper
+  ribbonColor: string; // ribbon / bow on the box
+}
+
 export interface BouquetDraft {
   title: string;
   recipientName: string;
@@ -109,6 +117,7 @@ export interface BouquetDraft {
   ribbon: { style: 'bow' | 'ribbon' | 'twine' | 'none'; color: string };
   typography: TypographyConfig;
   animation: AnimationConfig;
+  giftbox: GiftboxConfig;
   flowers: FlowerPlacement[];
 }
 
@@ -139,6 +148,7 @@ export interface BouquetDetail extends BouquetSummary {
   ribbon: { style: string; color: string };
   typography: TypographyConfig;
   animation: AnimationConfig;
+  giftbox?: GiftboxConfig | null;
   flowers: Array<FlowerPlacement & { variant?: string }>;
   publications: Array<{ token: string; url: string; publishedAt: string; revoked: boolean }>;
 }
@@ -158,6 +168,7 @@ export interface GiftSnapshot {
   ribbon: { style: string; color: string };
   typography: TypographyConfig;
   animation: AnimationConfig;
+  giftbox?: GiftboxConfig | null;
   flowers: Array<FlowerPlacement & { colors: FlowerColors }>;
 }
 

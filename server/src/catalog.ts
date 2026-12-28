@@ -55,6 +55,7 @@ export interface PresetDef {
     vibe: string;
     wrapping: { style: string; color: string };
     ribbon: { style: string; color: string };
+    giftbox?: { style: string; color: string; ribbonColor: string };
     typography: Record<string, unknown>;
     animation: Record<string, unknown>;
     flowers: Array<{
@@ -398,6 +399,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'cone', color: '#e9c9cd' }, ribbon: { style: 'bow', color: '#c9747f' },
     typography: { fontFamily: 'display', fontSize: 'medium', color: '#5c4247', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'fade', delay: 400, soundMood: 'musicbox' },
+    giftbox: { style: 'classic', color: '#fbeff1', ribbonColor: '#c9747f' },
     flowers: fan([
       ['leaf', 'eucalyptus', 'sage', 28, 46, 1.1, -24],
       ['leaf', 'eucalyptus', 'sage', 72, 46, 1.1, 24],
@@ -418,6 +420,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#dce7d2' }, ribbon: { style: 'ribbon', color: '#8aa87e' },
     typography: { fontFamily: 'rounded', fontSize: 'medium', color: '#4a5a44', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'slide', delay: 300, soundMood: 'playful' },
+    giftbox: { style: 'classic', color: '#eef4e8', ribbonColor: '#8aa87e' },
     flowers: fan([
       ['leaf', 'fern', 'green', 26, 48, 1.15, -30],
       ['leaf', 'fern', 'green', 74, 48, 1.15, 30],
@@ -438,6 +441,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'cone', color: '#f3dde0' }, ribbon: { style: 'bow', color: '#e08a95' },
     typography: { fontFamily: 'rounded', fontSize: 'medium', color: '#6b4f52', align: 'center', position: 'below', letterSpacing: 'wide' },
     animation: { style: 'float', delay: 500, soundMood: 'lullaby' },
+    giftbox: { style: 'round', color: '#f9e8ea', ribbonColor: '#e08a95' },
     flowers: fan([
       ['leaf', 'eucalyptus', 'sage', 30, 46, 1.0, -20],
       ['leaf', 'eucalyptus', 'sage', 70, 46, 1.0, 20],
@@ -457,6 +461,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#e8ddc8' }, ribbon: { style: 'twine', color: '#b0785a' },
     typography: { fontFamily: 'hand', fontSize: 'large', color: '#544a63', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'letters', delay: 600, soundMood: 'musicbox' },
+    giftbox: { style: 'kraft', color: '#d9bf9c', ribbonColor: '#8a6a44' },
     flowers: fan([
       ['leaf', 'olive', 'muted', 27, 47, 1.1, -26],
       ['leaf', 'fern', 'green', 73, 47, 1.05, 26],
@@ -479,6 +484,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'cone', color: '#f6dfc0' }, ribbon: { style: 'bow', color: '#e0965f' },
     typography: { fontFamily: 'rounded', fontSize: 'medium', color: '#5d4a3e', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'slide', delay: 300, soundMood: 'playful' },
+    giftbox: { style: 'classic', color: '#fbe8cf', ribbonColor: '#e0965f' },
     flowers: fan([
       ['leaf', 'fern', 'green', 28, 47, 1.1, -24],
       ['leaf', 'fern', 'green', 72, 47, 1.1, 24],
@@ -500,6 +506,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#ddd3ea' }, ribbon: { style: 'bow', color: '#9d87b9' },
     typography: { fontFamily: 'display', fontSize: 'medium', color: '#4f4666', align: 'center', position: 'below', letterSpacing: 'wide' },
     animation: { style: 'fade', delay: 600, soundMood: 'starlight' },
+    giftbox: { style: 'round', color: '#ece4f2', ribbonColor: '#9d87b9' },
     flowers: fan([
       ['leaf', 'eucalyptus', 'silver', 29, 46, 1.05, -22],
       ['leaf', 'eucalyptus', 'silver', 71, 46, 1.05, 22],
@@ -520,6 +527,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#e3d2b6' }, ribbon: { style: 'twine', color: '#a98a68' },
     typography: { fontFamily: 'display', fontSize: 'medium', color: '#574539', align: 'center', position: 'below', letterSpacing: 'wide' },
     animation: { style: 'fade', delay: 500, soundMood: 'lullaby' },
+    giftbox: { style: 'kraft', color: '#e3d2b6', ribbonColor: '#a98a68' },
     flowers: fan([
       ['leaf', 'eucalyptus', 'blush', 28, 42, 0.95, -26],
       ['leaf', 'eucalyptus', 'blush', 72, 42, 0.95, 26],
@@ -542,6 +550,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#dce7d2' }, ribbon: { style: 'ribbon', color: '#8aa87e' },
     typography: { fontFamily: 'rounded', fontSize: 'medium', color: '#4a5a44', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'slide', delay: 300, soundMood: 'musicbox' },
+    giftbox: { style: 'classic', color: '#eef3e6', ribbonColor: '#8aa87e' },
     flowers: fan([
       ['leaf', 'willow', 'sage', 30, 44, 1.05, -20],
       ['leaf', 'willow', 'sage', 70, 44, 1.05, 20],
@@ -564,6 +573,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#f1eadc' }, ribbon: { style: 'bow', color: '#b49a6c' },
     typography: { fontFamily: 'display', fontSize: 'large', color: '#3f3a35', align: 'center', position: 'below', letterSpacing: 'wide' },
     animation: { style: 'fade', delay: 700, soundMood: 'waltz' },
+    giftbox: { style: 'noir', color: '#3b3632', ribbonColor: '#c9a86a' },
     flowers: fan([
       ['leaf', 'eucalyptus', 'silver', 27, 44, 1.05, -24],
       ['leaf', 'eucalyptus', 'silver', 73, 44, 1.05, 24],
@@ -584,6 +594,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'cone', color: '#5c4a70' }, ribbon: { style: 'bow', color: '#e6c27a' },
     typography: { fontFamily: 'display', fontSize: 'medium', color: '#4a3d63', align: 'center', position: 'below', letterSpacing: 'wide' },
     animation: { style: 'letters', delay: 500, soundMood: 'starlight' },
+    giftbox: { style: 'parcel', color: '#4c3f61', ribbonColor: '#e6c27a' },
     flowers: fan([
       ['leaf', 'eucalyptus', 'silver', 26, 46, 1.0, -24],
       ['leaf', 'eucalyptus', 'silver', 74, 46, 1.0, 24],
@@ -605,6 +616,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'basket', color: '#c99a6a' }, ribbon: { style: 'twine', color: '#8a6a44' },
     typography: { fontFamily: 'rounded', fontSize: 'medium', color: '#4a5a44', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'slide', delay: 300, soundMood: 'playful' },
+    giftbox: { style: 'kraft', color: '#c99a6c', ribbonColor: '#8a6a44' },
     flowers: fan([
       ['leaf', 'palm', 'sage', 24, 42, 0.95, -26],
       ['leaf', 'palm', 'sage', 76, 42, 0.95, 26],
@@ -626,6 +638,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#f9d8c0' }, ribbon: { style: 'bow', color: '#e08a6f' },
     typography: { fontFamily: 'rounded', fontSize: 'medium', color: '#7a4f3c', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'float', delay: 400, soundMood: 'musicbox' },
+    giftbox: { style: 'classic', color: '#fbe3cf', ribbonColor: '#e08a6f' },
     flowers: fan([
       ['leaf', 'fern', 'golden', 28, 46, 1.05, -26],
       ['leaf', 'fern', 'golden', 72, 46, 1.05, 26],
@@ -646,6 +659,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#ead0d6' }, ribbon: { style: 'ribbon', color: '#a8465f' },
     typography: { fontFamily: 'display', fontSize: 'medium', color: '#5a2f3c', align: 'center', position: 'below', letterSpacing: 'wide' },
     animation: { style: 'fade', delay: 500, soundMood: 'lullaby' },
+    giftbox: { style: 'slim', color: '#e7c3cc', ribbonColor: '#a8465f' },
     flowers: fan([
       ['leaf', 'eucalyptus', 'blush', 27, 46, 1.05, -24],
       ['leaf', 'eucalyptus', 'blush', 73, 46, 1.05, 24],
@@ -667,6 +681,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'none', color: '#e3d2b6' }, ribbon: { style: 'twine', color: '#b0785a' },
     typography: { fontFamily: 'hand', fontSize: 'large', color: '#4f4136', align: 'center', position: 'below', letterSpacing: 'normal' },
     animation: { style: 'handwritten', delay: 500, soundMood: 'lullaby' },
+    giftbox: { style: 'kraft', color: '#d8c3a4', ribbonColor: '#b0785a' },
     flowers: fan([
       ['leaf', 'olive', 'muted', 28, 42, 0.95, -20],
       ['leaf', 'olive', 'muted', 72, 42, 0.95, 20],
@@ -689,6 +704,7 @@ export const PRESETS: PresetDef[] = [
     wrapping: { style: 'wrap', color: '#e8c79a' }, ribbon: { style: 'bow', color: '#b9763f' },
     typography: { fontFamily: 'display', fontSize: 'medium', color: '#5a4330', align: 'center', position: 'below', letterSpacing: 'wide' },
     animation: { style: 'fade', delay: 500, soundMood: 'waltz' },
+    giftbox: { style: 'classic', color: '#f3dcb8', ribbonColor: '#b9763f' },
     flowers: fan([
       ['leaf', 'fern', 'golden', 26, 46, 1.05, -26],
       ['leaf', 'fern', 'golden', 74, 46, 1.05, 26],

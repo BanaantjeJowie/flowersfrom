@@ -177,6 +177,56 @@ export function setMood(next: SoundMood | string | undefined | null): void {
 
 export function currentMood(): SoundMood { return mood; }
 
+// ---------------------------------------------------------------- studio audition
+
+let previewTimer: number | null = null;
+let previewWasEnabled = true;
+
+export function isPreviewing(): boolean { return previewTimer !== null; }
+
+/**
+ * Audition a mood from the studio (must be called from a click): plays a short
+ * sample of the opening sounds + the music loop for `seconds`, then fades out.
+ * An explicit preview ignores the stored mute preference (restored afterwards).
+ */
+export function previewMood(next: SoundMood | string | undefined | null, seconds = 6): void {
+  const c = ensure();
+  if (!c) return;
+  if (previewTimer !== null) {
+    window.clearTimeout(previewTimer);
+    previewTimer = null;
+  } else {
+    previewWasEnabled = enabled;
+  }
+  enabled = true;
+  haltMusicEngine();
+  setMood(next);
+  // the opening, compressed: tap sparkle → ribbon → pop → twinkle cascade → bloom → chime
+  play('sparkle', 0.02);
+  play('untie', 0.07);
+  play('rustle', 0.12);
+  play('pop', 0.24);
+  play('burst', 0.42);
+  play('bloom', 1.05);
+  play('chime', 1.32);
+  startMusic();
+  previewTimer = window.setTimeout(() => {
+    previewTimer = null;
+    stopMusic();
+    enabled = previewWasEnabled;
+  }, seconds * 1000);
+}
+
+/** Stop an audition early. */
+export function stopPreview(): void {
+  if (previewTimer !== null) {
+    window.clearTimeout(previewTimer);
+    previewTimer = null;
+    stopMusic();
+    enabled = previewWasEnabled;
+  }
+}
+
 export function readSoundPref(): boolean {
   try { return localStorage.getItem(PREF_KEY) !== 'off'; } catch { return true; }
 }

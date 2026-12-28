@@ -406,3 +406,21 @@
   .ff-account-role { display: none; }
   .ff-account-name { max-width: 96px; }
 }
+
+/* gift box picker (Scene tab) */
+.ff-box-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ff-box-option {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 8px 6px 6px;
+  background: var(--warm-white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  color: var(--ink);
+}
+.ff-box-option:hover { border-color: var(--line-strong); }
+.ff-box-option-active { border-color: var(--pink-deep); box-shadow: 0 0 0 2px var(--halo); }
+.ff-box-thumb { display: block; width: 100%; max-width: 72px; pointer-events: none; }
+.ff-box-name { font-size: 11.5px; color: var(--ink-soft); }

@@ -362,6 +362,7 @@ api.get('/bouquets/:id', requireAuth, async (req, res) => {
     ribbon: rows[0].ribbon,
     typography: rows[0].typography,
     animation: rows[0].animation,
+    giftbox: rows[0].giftbox ?? null,
     flowers: flowers.rows.map((f: any) => ({
       kind: f.kind, flower: f.flower_key, variant: f.color_variant,
       x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.z_index, stem: Boolean(f.stem),
@@ -380,21 +381,23 @@ async function writeBouquet(client: { query: (s: string, p?: any[]) => Promise<a
   if (id === null) {
     const { rows } = await client.query(
       `INSERT INTO bouquets (title, recipient_name, sender_name, main_message, secondary_message, signature,
-        background_key, vibe_key, wrapping, ribbon, typography, animation, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+        background_key, vibe_key, wrapping, ribbon, typography, animation, created_by, giftbox)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
       [data.title, data.recipientName, data.senderName, data.mainMessage, data.secondaryMessage, data.signature,
        data.backgroundKey, data.vibeKey, JSON.stringify(data.wrapping), JSON.stringify(data.ribbon),
-       JSON.stringify(data.typography), JSON.stringify(data.animation), userId],
+       JSON.stringify(data.typography), JSON.stringify(data.animation), userId,
+       data.giftbox ? JSON.stringify(data.giftbox) : null],
     );
     id = rows[0].id;
   } else {
     await client.query(
       `UPDATE bouquets SET title=$2, recipient_name=$3, sender_name=$4, main_message=$5, secondary_message=$6,
         signature=$7, background_key=$8, vibe_key=$9, wrapping=$10, ribbon=$11, typography=$12, animation=$13,
-        updated_at=now() WHERE id=$1`,
+        giftbox=$14, updated_at=now() WHERE id=$1`,
       [id, data.title, data.recipientName, data.senderName, data.mainMessage, data.secondaryMessage, data.signature,
        data.backgroundKey, data.vibeKey, JSON.stringify(data.wrapping), JSON.stringify(data.ribbon),
-       JSON.stringify(data.typography), JSON.stringify(data.animation)],
+       JSON.stringify(data.typography), JSON.stringify(data.animation),
+       data.giftbox ? JSON.stringify(data.giftbox) : null],
     );
     await client.query('DELETE FROM bouquet_flowers WHERE bouquet_id = $1', [id]);
   }
@@ -452,10 +455,10 @@ api.post('/bouquets/:id/duplicate', requireAuth, async (req, res) => {
   const flowers = await query('SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index, stem FROM bouquet_flowers WHERE bouquet_id = $1 ORDER BY sort_order, id', [id]);
   const { rows: ins } = await query(
     `INSERT INTO bouquets (title, recipient_name, sender_name, main_message, secondary_message, signature,
-      background_key, vibe_key, wrapping, ribbon, typography, animation, created_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+      background_key, vibe_key, wrapping, ribbon, typography, animation, created_by, giftbox)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
     [`${b.title} (copy)`, b.recipient_name, b.sender_name, b.main_message, b.secondary_message, b.signature,
-     b.background_key, b.vibe_key, b.wrapping, b.ribbon, b.typography, b.animation, req.session.userId],
+     b.background_key, b.vibe_key, b.wrapping, b.ribbon, b.typography, b.animation, req.session.userId, b.giftbox ?? null],
   );
   const newId = ins[0].id;
   for (let i = 0; i < flowers.rows.length; i++) {
@@ -489,7 +492,7 @@ api.post('/bouquets/:id/save-as-preset', requireAuth, async (req, res) => {
   const flowers = await query('SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index, stem FROM bouquet_flowers WHERE bouquet_id = $1 ORDER BY sort_order, id', [id]);
   const config = {
     background: b.background_key, vibe: b.vibe_key,
-    wrapping: b.wrapping, ribbon: b.ribbon, typography: b.typography, animation: b.animation,
+    wrapping: b.wrapping, ribbon: b.ribbon, typography: b.typography, animation: b.animation, giftbox: b.giftbox ?? null,
     flowers: flowers.rows.map((f: any) => ({
       kind: f.kind, flower: f.flower_key, variant: f.color_variant,
       x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.z_index, stem: Boolean(f.stem),

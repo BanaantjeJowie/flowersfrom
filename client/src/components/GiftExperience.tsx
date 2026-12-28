@@ -49,6 +49,13 @@ export function GiftExperience({
     ? { key: snapshot.vibe.key, name: snapshot.vibe.name, config: snapshot.vibe.config as VibeDef['config'], sortOrder: 0 }
     : undefined;
 
+  // the chosen gift box (older snapshots have none → classic box in the vibe's card colour)
+  const giftBox = {
+    style: snapshot.giftbox?.style ?? 'classic',
+    color: snapshot.giftbox?.color ?? vibe?.config?.palette?.card ?? '#fffaf6',
+    ribbonColor: snapshot.giftbox?.ribbonColor ?? snapshot.ribbon?.color ?? '#c9747f',
+  };
+
   const renderFlowers: RenderFlower[] = useMemo(
     () => snapshot.flowers.map((f, i) => ({
       id: i, kind: f.kind, flower: f.flower, variant: f.variant,
@@ -172,8 +179,9 @@ export function GiftExperience({
               )}
               <GiftBox
                 opening={opening && !reducedMotion}
-                boxColor={vibe?.config?.palette?.card ?? '#fffaf6'}
-                ribbonColor={snapshot.ribbon?.color ?? '#c9747f'}
+                style={giftBox.style}
+                boxColor={giftBox.color}
+                ribbonColor={giftBox.ribbonColor}
                 onOpen={open}
                 reducedMotion={reducedMotion}
               />
