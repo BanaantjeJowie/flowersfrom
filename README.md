@@ -14,10 +14,10 @@ Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrang
 
 | Area | What's there |
 | --- | --- |
-| **Gift studio** | Drag-to-arrange canvas, 20 illustrated SVG sprites (14 flowers, 4 foliage, 2 fillers) with 44 colour variants, per-element scale/rotation/layer, optional stem per element (toggle in the Element tab — stems curve into the wrapping), blooms sit tucked behind the wrapping paper/cone, undo/redo (Ctrl+Z / Ctrl+Shift+Z), keyboard nudge (arrows), Ctrl+S save, duplicate/remove |
+| **Gift studio** | Drag-to-arrange canvas, 37 illustrated SVG sprites (19 flowers, 9 foliage & branches, 9 fillers — incl. pampas, wheat, cotton, bunny tails, twigs, thistle, billy buttons —) with 139 colour variants, per-element scale/rotation/layer, optional stem per element (toggle in the Element tab — stems curve into the wrapping), blooms sit tucked behind the wrapping paper/cone, undo/redo (Ctrl+Z / Ctrl+Shift+Z), keyboard nudge (arrows), Ctrl+S save, duplicate/remove |
 | **Scene** | 10 backgrounds (solid, gradient, patterns, paper grain), 9 vibes (palette, decoration type, motion intensity), 4 wrapping styles, 4 ribbon styles with colour palettes |
 | **Text** | Title, recipient, sender, main + secondary message, signature, 4 font families, 4 sizes, colour, alignment, position (below / over canvas), 6 message animations with delay |
-| **Presets** | 6 built-in curated presets + "save current bouquet as preset" (custom presets) |
+| **Presets** | 8 built-in curated presets (incl. *Dried Meadow* and *Cottage Garden*) + "save current bouquet as preset" (custom presets) |
 | **Publishing** | Each publish creates an immutable snapshot + a 256-bit unguessable token → `/gift/<token>`. Re-publishing makes a new link; links can be revoked individually; the bouquet keeps evolving without changing sent gifts |
 | **Gift experience** | Illustrated closed gift box (tap to open), lid-burst animation with sparkles, staggered bloom-in of the bouquet, animated message typography, drifting vibe decorations, replay button, `prefers-reduced-motion` support, mobile-first layout |
 | **Accounts** | Invite-only multi-user: the first account is the **owner** (bootstrapped with the one-time `ADMIN_SETUP_TOKEN`); the owner creates single-use **invite links** (`/register?invite=<token>`, 1–30 day expiry, revocable) and members join with their own username + password. Everyone can change their own username/password on `/account`. Owner-only: team list, remove member (signed out immediately), invite management. scrypt hashing, Postgres sessions, login rate limiting (10 / 15 min) |
@@ -48,7 +48,7 @@ flowersfrom/
 │   ├── Dockerfile            # build → nginx:alpine
 │   ├── nginx.conf            # static + /api reverse proxy + SPA fallback
 │   └── src/
-│       ├── flowers/          # 20 hand-drawn SVG sprite components
+│       ├── flowers/          # 37 hand-drawn SVG sprite components (core, bloom, foliage, extra)
 │       ├── components/       # BouquetCanvas, GiftBox, GiftExperience, TextAnimator, …
 │       ├── pages/            # Login, Dashboard, Studio, Gift
 │       ├── studio/           # library + inspector panels

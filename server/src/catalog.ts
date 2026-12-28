@@ -165,6 +165,188 @@ export const FLOWER_TYPES: FlowerType[] = [
   ], 25),
 ];
 
+// ---------------------------------------------------------------- extra colourways for existing flowers
+
+const EXTRA_VARIANTS: Record<string, FlowerVariant[]> = {
+  rose: [
+    v('mauve', 'Dusty Mauve', '#c99bb5', '#b5849f', '#e0bccf', '#8f6280'),
+    v('coral', 'Soft Coral', '#e8927f', '#d37662', '#f4b7a8', '#b05c4a'),
+    v('yellow', 'Butter Yellow', '#f2d48a', '#e3be66', '#f8e4b4', '#c49a3e'),
+  ],
+  tulip: [
+    v('red', 'Classic Red', '#c9545a', '#ad3f45', '#e2848a', '#8f3238'),
+    v('coral', 'Soft Coral', '#ee9f86', '#e08a70', '#f6c2b0', '#c06a52'),
+    v('peach', 'Peach', '#f5c9a4', '#e8b185', '#fadfc6', '#cc8f5f'),
+  ],
+  sunflower: [
+    v('lemon', 'Lemon', '#f6e08e', '#e8cc66', '#fbf0bf', '#8a6a2e'),
+    v('rust', 'Rust', '#d98a4a', '#bd6f33', '#eab07a', '#5c3418'),
+  ],
+  daisy: [
+    v('peach', 'Peach', '#f6d2b8', '#eab998', '#fce6d6', '#e8b64c'),
+    v('blue', 'Powder Blue', '#b9cbe8', '#9db3d6', '#d6e1f3', '#e8b64c'),
+  ],
+  peony: [
+    v('white', 'Ivory', '#f8f2e4', '#e9dec8', '#fdfaf2', '#d6c2a0'),
+    v('pink', 'Rose Pink', '#f2b6c4', '#e39ab0', '#f9d6df', '#cc7890'),
+    v('berry', 'Berry', '#b85a76', '#9c4460', '#d4889f', '#8a3350'),
+  ],
+  lily: [
+    v('coral', 'Coral', '#f0a189', '#e08a70', '#f7c3b2', '#c96a4e'),
+    v('butter', 'Butter', '#f4e0a4', '#e6cc80', '#faf0c9', '#c9a44e'),
+    v('lavender', 'Lavender', '#c9b8dd', '#b6a1cd', '#ddd0ec', '#c98a5e'),
+  ],
+  lavender: [
+    v('pink', 'Pink', '#e3a6bd', '#cf8ea8', '#f2c8d8', '#a8687f'),
+    v('white', 'White', '#eeeae4', '#dcd6cc', '#f9f6f1', '#b8b2a4'),
+  ],
+  carnation: [
+    v('red', 'Classic Red', '#c65b5b', '#a94646', '#e08a8a', '#8f3a3a'),
+    v('white', 'Ivory', '#f6f0e2', '#e8dfcc', '#fcf8ee', '#c9bda2'),
+    v('pink', 'Soft Pink', '#eab3c0', '#dc97a8', '#f5d0d9', '#c77e90'),
+  ],
+  hydrangea: [
+    v('lavender', 'Lavender', '#c0b0dc', '#a998c7', '#d9cfec', '#8a7ab0'),
+    v('green', 'Antique Green', '#b6c4a8', '#9fae91', '#d0dcc4', '#87977a'),
+    v('white', 'Ivory', '#f4f0e6', '#e4dfd2', '#fbf8f2', '#cfc8b8'),
+  ],
+  poppy: [
+    v('red', 'Classic Red', '#d2453a', '#b5342a', '#e87f74', '#2f1e1b'),
+    v('white', 'White', '#f6f1e4', '#e6dfcc', '#fdfaf2', '#3d2c28'),
+    v('pink', 'Pink', '#eab3c8', '#d997b0', '#f5d3e0', '#3d2c28'),
+  ],
+  'babys-breath': [
+    v('cream', 'Cream', '#f6ecd6', '#e8dab8', '#fbf5e6', '#d6c59c'),
+  ],
+  'cherry-blossom': [
+    v('white', 'White', '#fbf6f0', '#efe5da', '#ffffff', '#e2b8a0'),
+  ],
+  cosmos: [
+    v('chocolate', 'Chocolate', '#8a4a4e', '#6f3639', '#a86a6e', '#e8b64c'),
+    v('lavender', 'Lavender', '#cfbde6', '#b5a0d4', '#e6daf5', '#e8b64c'),
+    v('coral', 'Coral', '#f0a68f', '#e08d73', '#f8c8b7', '#e8b64c'),
+  ],
+  anemone: [
+    v('blue', 'Blue', '#8fa6d4', '#7289ba', '#b6c7e6', '#2f2b40'),
+    v('red', 'Deep Red', '#c94b52', '#a93a41', '#e68a8f', '#2f2b40'),
+  ],
+  eucalyptus: [
+    v('silver', 'Silver', '#b9c4bb', '#a2aea4', '#d0d8d1', '#8b978d'),
+    v('blush', 'Dried Blush', '#dcc0bb', '#c7a7a1', '#ecd7d3', '#af928c'),
+  ],
+  fern: [
+    v('sage', 'Pale Sage', '#a2b79c', '#8ca386', '#bbcab6', '#74886f'),
+    v('golden', 'Autumn Gold', '#c9b06a', '#b09450', '#dcc98f', '#8f7638'),
+  ],
+  olive: [
+    v('silver', 'Silver', '#aab7ab', '#94a195', '#c2cdc3', '#7d8a7e'),
+  ],
+  'sage-leaf': [
+    v('silver', 'Silver Sage', '#c3cfc4', '#aebcad', '#d8e1d9', '#93a294'),
+  ],
+  waxflower: [
+    v('pink', 'Pink', '#eab6c8', '#d89bb1', '#f5d4e0', '#c67b95'),
+    v('lilac', 'Lilac', '#cfc0e2', '#b9a7d1', '#e4daf1', '#9a86b5'),
+  ],
+  statice: [
+    v('apricot', 'Apricot', '#efc39a', '#dfa97c', '#f8dbc0', '#c98f63'),
+    v('blue', 'Blue', '#9fb3d6', '#8499bf', '#c3d2ea', '#6a80a6'),
+    v('cream', 'Cream', '#eee3c9', '#dccdab', '#f7f0de', '#c4b28a'),
+  ],
+};
+
+for (const [key, extra] of Object.entries(EXTRA_VARIANTS)) {
+  const ft = FLOWER_TYPES.find((f) => f.key === key);
+  if (ft) ft.variants = [...ft.variants, ...extra];
+}
+
+// ---------------------------------------------------------------- extra blooms, branches & dried fillers
+
+FLOWER_TYPES.push(
+  F('ranunculus', 'Ranunculus', 'flower', [
+    v('blush', 'Blush', '#f0c1c8', '#e2a8b1', '#f8d9de', '#d18d97'),
+    v('butter', 'Butter', '#f2d98c', '#e5c46a', '#f9ecb8', '#d4b054'),
+    v('coral', 'Coral', '#eda49b', '#dd8a80', '#f6c4bc', '#d1766c'),
+    v('ivory', 'Ivory', '#f5ead9', '#e8d8bf', '#fbf4e6', '#d6c2a0'),
+  ], 30),
+  F('gerbera', 'Gerbera', 'flower', [
+    v('coral', 'Coral', '#e88a6f', '#d87458', '#f4ac96', '#8a4a2c'),
+    v('pink', 'Pink', '#eab3c0', '#dc97a8', '#f5d0d9', '#7a4a52'),
+    v('yellow', 'Sunny Yellow', '#f2d98c', '#e5c46a', '#f9ecb8', '#b98a2e'),
+    v('white', 'White', '#faf6ec', '#ece4d2', '#ffffff', '#d4b054'),
+  ], 31),
+  F('dahlia', 'Dahlia', 'flower', [
+    v('berry', 'Berry', '#a8465f', '#8f364f', '#c76c85', '#f2d98c'),
+    v('peach', 'Peach', '#f3c6a4', '#e6ae85', '#f9dcc2', '#b9784a'),
+    v('cream', 'Cream', '#f5ead9', '#e8d8bf', '#fbf4e6', '#e0b25c'),
+    v('plum', 'Plum', '#8a6a9c', '#735585', '#a98cba', '#e8c46a'),
+  ], 32),
+  F('iris', 'Iris', 'flower', [
+    v('violet', 'Violet', '#8a78b5', '#72619c', '#ad9dcc', '#f2d98c'),
+    v('white', 'White', '#f6f1e4', '#e7ddc8', '#fdfaf2', '#e8c46a'),
+    v('amber', 'Amber', '#e2b25c', '#c9963f', '#f0cd85', '#8a5a1e'),
+  ], 33),
+  F('orchid', 'Orchid', 'flower', [
+    v('white', 'White', '#faf6ec', '#ece4d2', '#ffffff', '#d18d97'),
+    v('pink', 'Pink', '#e9a6c0', '#d68aa8', '#f4c6d8', '#c9747f'),
+    v('lilac', 'Lilac', '#c3a8dc', '#ac8ec9', '#dbc8ec', '#e8b64c'),
+  ], 34),
+  F('magnolia', 'Magnolia', 'flower', [
+    v('ivory', 'Ivory', '#f8f2e4', '#e9dec8', '#fdfaf2', '#e0b25c'),
+    v('blush', 'Blush', '#f4d7dc', '#e8c0c9', '#fbe9ec', '#d9a35e'),
+    v('rose', 'Dusty Rose', '#e9b3be', '#d998a6', '#f5d0d8', '#e0b25c'),
+  ], 35),
+  // branches & foliage
+  F('willow', 'Willow Branch', 'leaf', [
+    v('sage', 'Sage', '#a8bba2', '#93a88d', '#c0cfba', '#7d947a'),
+    v('silver', 'Silver', '#b8c2b0', '#a3ad9b', '#d0d8ca', '#8e9886'),
+    v('autumn', 'Autumn', '#d9c48a', '#c4ad72', '#e9d9ab', '#a88a4e'),
+  ], 40),
+  F('ruscus', 'Ruscus', 'leaf', [
+    v('green', 'Ruscus Green', '#7f9a7c', '#6a8468', '#9cb498', '#5b7358'),
+    v('olive', 'Olive', '#9bad8f', '#87997b', '#b3c1a8', '#71835f'),
+  ], 41),
+  F('monstera', 'Monstera Leaf', 'leaf', [
+    v('green', 'Green', '#7aa27a', '#639063', '#95bb95', '#4f7a4f'),
+    v('dark', 'Deep Green', '#5f8a67', '#4a7352', '#7ea686', '#3d6245'),
+  ], 42),
+  F('palm', 'Fan Palm', 'leaf', [
+    v('sage', 'Sage', '#9fb795', '#88a17e', '#b9cdb0', '#748c6a'),
+    v('dry', 'Dried Palm', '#c9b98f', '#b3a27a', '#dccda8', '#97865f'),
+  ], 43),
+  F('twig', 'Dried Twig', 'leaf', [
+    v('brown', 'Brown', '#a88a72', '#8a6f5a', '#c2a58c', '#6b5342'),
+    v('driftwood', 'Driftwood', '#b3a79c', '#958a80', '#ccc2b8', '#74695f'),
+    v('cherry', 'Cherry Wood', '#a5705f', '#8a5a4a', '#c48e7c', '#6b4335'),
+  ], 44),
+  // dried fillers & accents
+  F('lagurus', 'Bunny Tails', 'filler', [
+    v('cream', 'Cream', '#f0e6d2', '#e2d4b8', '#f8f1e1', '#cdbd9c'),
+    v('blush', 'Blush', '#f3ddd6', '#e6c8bf', '#f9ece8', '#d4ab9c'),
+  ], 50),
+  F('pampas', 'Pampas Grass', 'filler', [
+    v('wheat', 'Wheat', '#e6d7bd', '#d3bf9e', '#f4ead8', '#b89f79'),
+    v('blush', 'Blush', '#efd7cf', '#e0bfb4', '#f9ebe5', '#c9a494'),
+    v('grey', 'Silver Grey', '#cfcabd', '#b7b1a2', '#e3ded3', '#9a9486'),
+  ], 51),
+  F('wheat', 'Wheat', 'filler', [
+    v('golden', 'Golden', '#e2c072', '#cba455', '#f0d698', '#a8823c'),
+    v('muted', 'Muted Oat', '#cdb98f', '#b5a074', '#e0d0ab', '#937f58'),
+  ], 52),
+  F('cotton', 'Cotton', 'filler', [
+    v('white', 'White', '#faf6ee', '#ece4d4', '#ffffff', '#7a5a3e'),
+    v('cream', 'Cream', '#f4ecdc', '#e4d8bf', '#fdf8ee', '#7a5a3e'),
+  ], 53),
+  F('craspedia', 'Billy Buttons', 'filler', [
+    v('yellow', 'Yellow', '#f2c744', '#e0b02c', '#f9df85', '#b8862a'),
+  ], 54),
+  F('thistle', 'Thistle', 'filler', [
+    v('blue', 'Blue', '#8ea6c9', '#738bb0', '#b3c7e2', '#5c7496'),
+    v('purple', 'Purple', '#a48fc4', '#8a74ac', '#c5b3de', '#6f5c90'),
+    v('silver', 'Silver', '#c2c9c6', '#a8b0ad', '#dde2df', '#8a928f'),
+  ], 55),
+);
+
 // ------------------------------------------------------------- backgrounds
 
 export const BACKGROUNDS: BackgroundDef[] = [
@@ -320,6 +502,46 @@ export const PRESETS: PresetDef[] = [
       ['filler', 'statice', 'lilac', 44, 44, 0.8, -4],
       ['filler', 'statice', 'lilac', 56, 44, 0.8, 4],
       ['filler', 'babys-breath', 'white', 50, 47, 0.8, 0],
+    ]),
+  }),
+  P('Dried Meadow', 'Pampas, wheat, cotton and bunny tails — a soft boho dried bouquet.', {
+    background: 'vintage-paper', vibe: 'cozy',
+    wrapping: { style: 'wrap', color: '#e3d2b6' }, ribbon: { style: 'twine', color: '#a98a68' },
+    typography: { fontFamily: 'display', fontSize: 'medium', color: '#574539', align: 'center', position: 'below', letterSpacing: 'wide' },
+    animation: { style: 'fade', delay: 500 },
+    flowers: fan([
+      ['leaf', 'eucalyptus', 'blush', 28, 42, 0.95, -26],
+      ['leaf', 'eucalyptus', 'blush', 72, 42, 0.95, 26],
+      ['filler', 'pampas', 'wheat', 36, 30, 1.05, -14],
+      ['filler', 'pampas', 'blush', 64, 30, 1.0, 14],
+      ['filler', 'wheat', 'golden', 50, 24, 0.95, 4],
+      ['leaf', 'twig', 'brown', 50, 44, 1.0, -6],
+      ['filler', 'lagurus', 'cream', 44, 40, 0.9, -8],
+      ['filler', 'lagurus', 'cream', 57, 42, 0.85, 10],
+      ['filler', 'cotton', 'white', 40, 50, 0.9, -10],
+      ['filler', 'cotton', 'white', 62, 50, 0.85, 8],
+      ['filler', 'craspedia', 'yellow', 33, 46, 0.72, -16],
+      ['filler', 'thistle', 'silver', 68, 44, 0.8, 12],
+    ]),
+  }),
+  P('Cottage Garden', 'Ranunculus, gerbera, dahlia and iris with willow and billy buttons.', {
+    background: 'botanical-garden', vibe: 'spring',
+    wrapping: { style: 'wrap', color: '#dce7d2' }, ribbon: { style: 'ribbon', color: '#8aa87e' },
+    typography: { fontFamily: 'rounded', fontSize: 'medium', color: '#4a5a44', align: 'center', position: 'below', letterSpacing: 'normal' },
+    animation: { style: 'slide', delay: 300 },
+    flowers: fan([
+      ['leaf', 'willow', 'sage', 30, 44, 1.05, -20],
+      ['leaf', 'willow', 'sage', 70, 44, 1.05, 20],
+      ['leaf', 'ruscus', 'green', 42, 50, 0.95, -10],
+      ['leaf', 'ruscus', 'green', 58, 50, 0.95, 10],
+      ['flower', 'ranunculus', 'blush', 50, 36, 1.15, 0],
+      ['flower', 'gerbera', 'coral', 36, 42, 0.95, -12],
+      ['flower', 'dahlia', 'cream', 64, 42, 0.95, 12],
+      ['flower', 'iris', 'violet', 44, 30, 0.9, -6],
+      ['flower', 'ranunculus', 'butter', 58, 30, 0.9, 8],
+      ['flower', 'lavender', 'purple', 74, 36, 0.9, 12],
+      ['filler', 'craspedia', 'yellow', 30, 38, 0.7, -16],
+      ['filler', 'waxflower', 'blush', 46, 46, 0.8, -4],
     ]),
   }),
 ];

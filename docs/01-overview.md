@@ -20,12 +20,12 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 
 | Piece | Details |
 | --- | --- |
-| Flower library | 20 hand-illustrated SVG sprites: 14 flowers, 4 foliage, 2 fillers; 44 colour variants in total; per-element **stem** toggle (Element tab) |
+| Flower library | 37 hand-illustrated SVG sprites: 19 flowers (rose … magnolia, plus ranunculus, gerbera, dahlia, iris, orchid), 9 foliage & branches (eucalyptus, fern, olive, sage, willow, ruscus, monstera, fan palm, dried twig), 9 fillers (baby's breath, wax flower, statice, bunny tails, pampas, wheat, cotton, billy buttons, thistle); 139 colour variants in total; per-element **stem** toggle (Element tab) |
 | Backgrounds | 10 (solids, gradients, petal/leaf patterns, paper grain) |
 | Vibes | 9 — palette, decoration style (hearts, petals, sparkles, leaves, confetti) and motion intensity |
 | Wrapping / ribbon | cone, wrap, basket / bow, ribbon, twine, or none |
 | Message | title, recipient, sender, main + secondary message, signature; 4 fonts, 4 sizes, alignment, below or over the canvas; 6 animations with delay |
-| Presets | 6 built-in + user-saved presets |
+| Presets | 8 built-in (incl. Dried Meadow, Cottage Garden) + user-saved presets |
 | Publishing | immutable snapshots; multiple links per bouquet; individual revoke |
 
 ## Accounts & invites
