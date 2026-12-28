@@ -142,17 +142,22 @@ export function Stems({
 
         let p1x: number; let p1y: number; let p2x: number; let p2y: number;
         if (dy > 0) {
-          // base above the mouth: leave along the stem tangent, sweep in to the
-          // bind point. Every control point stays at/above the bind line (convex
-          // hull), so the curve can never dip below the mouth and show beside or
-          // below the wrapping.
-          let tlen = dist * 0.5;
-          if (ty > 0.01) tlen = Math.min(tlen, ((bind.y - by) / ty) * 0.85);
+          // base above the mouth: drop straight down along the element's own
+          // stem axis for most of the length, then arc into the bind point near
+          // the tie — so the stem reads as a straight stalk that bends at the
+          // bottom, not a hook at the flower base. Every control point stays
+          // at/above the bind line (convex hull), so the curve can never dip
+          // below the mouth and show beside or below the wrapping.
+          const ax = ty > 0.01 ? tx : 0; // fallback: straight down
+          const ay = ty > 0.01 ? ty : 1;
+          let tlen = dy * 0.62;
+          if (ay > 0.01) tlen = Math.min(tlen, (dy / ay) * 0.94);
           tlen = Math.max(tlen, 0.4);
-          p1x = bx + tx * tlen;
-          p1y = Math.min(bind.y, by + ty * tlen);
-          p2x = bind.x + (bx - bind.x) * 0.3;
-          p2y = Math.min(bind.y - Math.abs(dx) * 0.05, bind.y - dist * 0.22);
+          p1x = bx + ax * tlen;
+          p1y = Math.min(bind.y, by + ay * tlen);
+          // approach the mouth from above, almost at its x — the bend lives down here
+          p2x = bind.x + (bx - bind.x) * 0.1;
+          p2y = Math.max(by + 0.5, bind.y - dy * 0.16);
         } else {
           // base at/below the mouth line: either the element is tucked inside the
           // paper (x within the mouth span → the whole stem is hidden behind the
