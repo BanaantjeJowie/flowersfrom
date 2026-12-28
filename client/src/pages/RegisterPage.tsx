@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
 import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import type { InviteInfo } from '../lib/types';
 
 export function RegisterPage(): ReactElement {
@@ -53,6 +54,7 @@ export function RegisterPage(): ReactElement {
 
   return (
     <div className="ff-login-page">
+      <div className="ff-auth-corner"><ThemeToggle /></div>
       <motion.div
         className="ff-card ff-login-card"
         initial={{ opacity: 0, y: 18 }}
@@ -95,7 +97,7 @@ export function RegisterPage(): ReactElement {
             </label>
 
             {error && (
-              <p role="alert" style={{ margin: 0, fontSize: 13.5, color: '#a4453c', background: 'rgba(164,69,60,0.08)', border: '1px solid rgba(164,69,60,0.25)', borderRadius: 8, padding: '8px 12px' }}>
+              <p role="alert" className="ff-form-error">
                 {error}
               </p>
             )}
@@ -104,7 +106,7 @@ export function RegisterPage(): ReactElement {
               {busy ? 'Creating…' : 'Create account'}
             </button>
             <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-soft)', textAlign: 'center' }}>
-              Already have an account? <Link to="/login" style={{ color: 'var(--pink-deep)' }}>Sign in</Link>
+              Already have an account? <Link to="/login" style={{ color: 'var(--accent-text)' }}>Sign in</Link>
             </p>
           </form>
         )}

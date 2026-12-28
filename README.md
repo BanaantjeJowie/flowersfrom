@@ -154,6 +154,7 @@ Re-tar the project, scp to the host, extract over `~/flowersfrom`, run `docker c
 - **Type:** Cormorant Garamond (editorial display), Quicksand (UI/body), Caveat (handwritten accents)
 - **Illustration:** every sprite is a layered, hand-wobbled composition of layered semi-transparent petals (deterministic jitter, no hard outlines); paper grain is an inline SVG turbulence texture
 - **Motion:** Framer Motion for the studio reveal/gift sequence; CSS keyframes for ambient decorations; all motion disabled under `prefers-reduced-motion`
+- **Themes:** light + dark. Toggle (☾ / ☀) in the dashboard, studio toolbar, account page and login/register. Choice is stored in `localStorage` (`ff-theme`); with no stored choice the OS `prefers-color-scheme` is used. The initial attribute is set by an inline script in `index.html` (no flash). Dark palette lives in `tokens.css` under `[data-theme='dark']`; the **gift page and studio preview always render in the light palette** (a `data-theme="light"` island) because the bouquet carries its own colours.
 
 ## Known limitations
 

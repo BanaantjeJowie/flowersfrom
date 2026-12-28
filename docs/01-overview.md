@@ -42,6 +42,10 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 - Arrow keys nudge (Shift = bigger steps), `[` / `]` rotate, `+` / `−` scale, Delete removes, Ctrl/Cmd+Z undoes.
 - The Element panel has colour variant, stem toggle, size/rotation sliders (with reset), layer order (bring to front … send to back) and duplicate/remove.
 
+## Themes
+
+Light and dark themes share one token set. Toggle with the ☾ / ☀ button (dashboard, studio, account, login). Your choice is remembered per browser; without a choice the system dark-mode preference is used. The recipient gift page always renders in its light palette so bouquets look exactly as designed.
+
 ## Status
 
 - Production URL: `http://192.168.0.115:3300`

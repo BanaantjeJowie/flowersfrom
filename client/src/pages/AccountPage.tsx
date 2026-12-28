@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
 import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import type { Invite, UserSummary } from '../lib/types';
 
 function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }): ReactElement {
@@ -29,10 +30,10 @@ function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }):
 }
 
 const STATUS_STYLE: Record<string, { bg: string; fg: string }> = {
-  pending: { bg: 'rgba(242, 217, 140, 0.35)', fg: '#7a5a1e' },
-  accepted: { bg: 'rgba(168, 187, 162, 0.3)', fg: '#4f6449' },
-  revoked: { bg: 'rgba(74, 59, 62, 0.08)', fg: 'var(--ink-soft)' },
-  expired: { bg: 'rgba(74, 59, 62, 0.08)', fg: 'var(--ink-soft)' },
+  pending: { bg: 'var(--warn-bg)', fg: 'var(--warn-fg)' },
+  accepted: { bg: 'var(--ok-bg)', fg: 'var(--ok-fg)' },
+  revoked: { bg: 'var(--neutral-bg)', fg: 'var(--ink-soft)' },
+  expired: { bg: 'var(--neutral-bg)', fg: 'var(--ink-soft)' },
 };
 
 export function AccountPage(): ReactElement {
@@ -132,21 +133,17 @@ export function AccountPage(): ReactElement {
     catch (err) { setTeamError(err instanceof ApiError ? err.message : 'Could not remove the user.'); }
   };
 
-  const msgStyle = (ok: boolean): React.CSSProperties => ({
-    margin: 0, fontSize: 13, borderRadius: 8, padding: '8px 12px',
-    color: ok ? '#4f6449' : '#a4453c',
-    background: ok ? 'rgba(168,187,162,0.2)' : 'rgba(164,69,60,0.08)',
-    border: `1px solid ${ok ? 'rgba(125,148,122,0.4)' : 'rgba(164,69,60,0.25)'}`,
-  });
+  const msgClass = (ok: boolean) => `ff-msg ${ok ? 'ff-msg-ok' : 'ff-msg-err'}`;
 
   return (
     <div style={{ minHeight: '100vh' }}>
       <header className="ff-dash-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <button className="ff-btn ff-btn-ghost" onClick={() => navigate('/')} aria-label="Back to bouquets" style={{ padding: '6px 10px' }}>←</button>
-          <Logo size={34} />
+          <span className="ff-dash-logo"><Logo size={34} /></span>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <ThemeToggle />
           <button className="ff-btn ff-btn-ghost" onClick={() => { signOut(); navigate('/login'); }}>Sign out</button>
         </div>
       </header>
@@ -172,7 +169,7 @@ export function AccountPage(): ReactElement {
                 placeholder="Current password" autoComplete="current-password" required aria-label="Current password" />
               <button className="ff-btn ff-btn-primary" type="submit" disabled={uBusy}>{uBusy ? 'Saving…' : 'Change username'}</button>
             </div>
-            {uMsg && <p role={uMsg.ok ? 'status' : 'alert'} style={msgStyle(uMsg.ok)}>{uMsg.text}</p>}
+            {uMsg && <p role={uMsg.ok ? 'status' : 'alert'} className={msgClass(uMsg.ok)}>{uMsg.text}</p>}
           </form>
 
           <hr style={{ border: 'none', borderTop: '1px solid var(--line)', margin: '2px 0' }} />
@@ -190,7 +187,7 @@ export function AccountPage(): ReactElement {
             <div>
               <button className="ff-btn ff-btn-primary" type="submit" disabled={pBusy}>{pBusy ? 'Saving…' : 'Change password'}</button>
             </div>
-            {pMsg && <p role={pMsg.ok ? 'status' : 'alert'} style={msgStyle(pMsg.ok)}>{pMsg.text}</p>}
+            {pMsg && <p role={pMsg.ok ? 'status' : 'alert'} className={msgClass(pMsg.ok)}>{pMsg.text}</p>}
           </form>
         </section>
 
@@ -204,7 +201,7 @@ export function AccountPage(): ReactElement {
                   Everyone here has their own login and shares the same bouquet studio. New people can only join through an invite link.
                 </p>
               </div>
-              {teamError && <p role="alert" style={msgStyle(false)}>{teamError}</p>}
+              {teamError && <p role="alert" className={msgClass(false)}>{teamError}</p>}
               <div style={{ display: 'grid', gap: 8 }}>
                 {users.map((u) => (
                   <div key={u.id} className="ff-publication-row">
@@ -286,7 +283,7 @@ export function AccountPage(): ReactElement {
 
         {!isOwner && (
           <p style={{ margin: 0, color: 'var(--ink-soft)', fontSize: 13.5 }}>
-            Need to add someone? Only the owner can send invites. <Link to="/" style={{ color: 'var(--pink-deep)' }}>Back to bouquets</Link>
+            Need to add someone? Only the owner can send invites. <Link to="/" style={{ color: 'var(--accent-text)' }}>Back to bouquets</Link>
           </p>
         )}
       </main>

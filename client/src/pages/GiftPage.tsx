@@ -53,7 +53,7 @@ export function GiftPage(): ReactElement {
   }
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh' }}>
+    <div data-theme="light" style={{ position: 'relative', minHeight: '100vh' }}>
       <div style={{ position: 'fixed', inset: 0, zIndex: 0 }}>
         <BackgroundLayer config={snapshot.background?.config ?? FALLBACK_BG} />
       </div>

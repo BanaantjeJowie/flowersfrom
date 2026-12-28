@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
 import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export function LoginPage(): ReactElement {
   const navigate = useNavigate();
@@ -56,6 +57,7 @@ export function LoginPage(): ReactElement {
 
   return (
     <div className="ff-login-page">
+      <div className="ff-auth-corner"><ThemeToggle /></div>
       <motion.div
         className="ff-card ff-login-card"
         initial={{ opacity: 0, y: 18 }}
@@ -108,7 +110,7 @@ export function LoginPage(): ReactElement {
             )}
 
             {error && (
-              <p role="alert" style={{ margin: 0, fontSize: 13.5, color: '#a4453c', background: 'rgba(164,69,60,0.08)', border: '1px solid rgba(164,69,60,0.25)', borderRadius: 8, padding: '8px 12px' }}>
+              <p role="alert" className="ff-form-error">
                 {error}
               </p>
             )}
@@ -125,7 +127,7 @@ export function LoginPage(): ReactElement {
 
             {mode === 'login' && (
               <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-soft)', textAlign: 'center' }}>
-                New here? Sign-up is invite-only — open your invite link, or <Link to="/register" style={{ color: 'var(--pink-deep)' }}>enter it here</Link>.
+                New here? Sign-up is invite-only — open your invite link, or <Link to="/register" style={{ color: 'var(--accent-text)' }}>enter it here</Link>.
               </p>
             )}
           </form>

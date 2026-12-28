@@ -8,6 +8,7 @@ import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
 import { Logo } from '../components/Logo';
 import { BackgroundLayer } from '../components/BackgroundLayer';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { BouquetCanvas, type RenderFlower } from '../components/BouquetCanvas';
 import { GiftExperience } from '../components/GiftExperience';
 import { LibraryPanel, Inspector, type InspectorTab } from '../studio/Panels';
@@ -436,6 +437,7 @@ export function StudioPage(): ReactElement {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <button className="ff-btn ff-btn-ghost" onClick={undo} disabled={past.current.length === 0} title="Undo (Ctrl+Z)" style={{ padding: '6px 10px' }}>↺</button>
           <button className="ff-btn ff-btn-ghost" onClick={redo} disabled={future.current.length === 0} title="Redo (Ctrl+Shift+Z)" style={{ padding: '6px 10px' }}>↻</button>
+          <ThemeToggle />
           <button className="ff-btn" onClick={() => setPreviewOpen(true)} title="Preview the gift experience">▷ Preview</button>
           <button className="ff-btn" onClick={save} disabled={saving || !dirty} title="Save (Ctrl+S)">
             {saving ? 'Saving…' : 'Save'}
@@ -576,10 +578,10 @@ export function StudioPage(): ReactElement {
             className="ff-preview-backdrop"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           >
-            <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
+            <div data-theme="light" style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
               <BackgroundLayer config={previewSnapshot.background.config} />
             </div>
-            <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
+            <div data-theme="light" style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
               <GiftExperience snapshot={previewSnapshot} previewMode onExit={() => setPreviewOpen(false)} />
             </div>
           </motion.div>

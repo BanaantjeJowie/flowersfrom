@@ -6,6 +6,16 @@
     <meta name="theme-color" content="#faf5ec" />
     <meta name="description" content="Flowersfrom — a little bouquet, a lot of love. Create and send interactive digital flower bouquets." />
     <title>Flowersfrom · a little bouquet, a lot of love</title>
+    <script>
+      // set the theme before first paint (no flash); lib/theme.ts keeps it in sync afterwards
+      (function () {
+        try {
+          var t = localStorage.getItem('ff-theme');
+          if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) { /* keep default */ }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

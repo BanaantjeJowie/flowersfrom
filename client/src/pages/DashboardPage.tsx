@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
 import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { BouquetCanvas } from '../components/BouquetCanvas';
 import type { BouquetSummary, Catalog, FlowerColors, VibeDef } from '../lib/types';
 
@@ -89,10 +90,11 @@ export function DashboardPage(): ReactElement {
   return (
     <div style={{ minHeight: '100vh' }}>
       <header className="ff-dash-header">
-        <Logo size={36} />
+        <span className="ff-dash-logo"><Logo size={36} /></span>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Link to="/account" className="ff-btn ff-btn-ghost" title="Account settings, team & invites">
-            {username}{role === 'owner' ? ' · owner' : ''}
+          <ThemeToggle />
+          <Link to="/account" className="ff-btn ff-btn-ghost ff-account-link" title="Account settings, team & invites">
+            <span className="ff-account-name">{username}</span>{role === 'owner' ? <span className="ff-account-role"> · owner</span> : null}
           </Link>
           <button className="ff-btn ff-btn-ghost" onClick={() => { signOut(); navigate('/login'); }}>Sign out</button>
         </div>
@@ -126,7 +128,7 @@ export function DashboardPage(): ReactElement {
           ))}
         </div>
 
-        {error && <p role="alert" style={{ color: '#a4453c' }}>{error}</p>}
+        {error && <p role="alert" className="ff-form-error" style={{ marginBottom: 16 }}>{error}</p>}
 
         {bouquets === null ? (
           <p style={{ color: 'var(--ink-soft)' }}>Loading your garden…</p>

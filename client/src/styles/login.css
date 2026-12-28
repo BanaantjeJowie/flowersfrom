@@ -21,3 +21,15 @@
   position: relative;
   z-index: 2;
 }
+
+.ff-auth-corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+}
+
+.ff-theme-toggle {
+  padding: 6px 10px;
+  line-height: 1;
+}
