@@ -250,3 +250,25 @@
   transform-origin: 120px 106px;
   animation: ff-bx-ray 0.8s ease-out both;
 }
+
+/* tap sparkle: a soft ring + twinkles around the bow the instant the box is touched */
+@keyframes ff-bx-tap-ring {
+  0% { opacity: 0; transform: scale(0.55); }
+  25% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(1.32); }
+}
+.ff-bx-tap-ring {
+  transform-box: view-box;
+  transform-origin: 120px 94px;
+  animation: ff-bx-tap-ring 0.5s ease-out both;
+}
+@keyframes ff-bx-tap-star {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  22% { opacity: 1; transform: scale(1.15) rotate(24deg); }
+  100% { opacity: 0; transform: scale(1.5) rotate(90deg) translateY(-4px); }
+}
+.ff-bx-tap-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-bx-tap-star 0.55s ease-out both;
+}

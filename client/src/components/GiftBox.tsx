@@ -16,18 +16,26 @@ import type { ReactElement } from 'react';
 
 const PETAL_COLORS = ['#f2d98c', '#f0b48f', '#e8a7b0', '#b9a3d1', '#a8bba2', '#fffdf8'];
 const PETALS: Array<{ dx: number; up: number; dn: number; rot: number; c: number; d: number; s: number }> = [
-  { dx: -58, up: 34, dn: 48, rot: -140, c: 2, d: 0.02, s: 1.0 },
-  { dx: 54, up: 30, dn: 54, rot: 120, c: 0, d: 0.06, s: 0.9 },
-  { dx: -22, up: 54, dn: 40, rot: -70, c: 4, d: 0.0, s: 0.85 },
-  { dx: 24, up: 58, dn: 34, rot: 80, c: 1, d: 0.03, s: 0.95 },
-  { dx: -80, up: 12, dn: 58, rot: -170, c: 3, d: 0.09, s: 0.8 },
-  { dx: 82, up: 10, dn: 60, rot: 160, c: 5, d: 0.1, s: 0.82 },
-  { dx: -42, up: 62, dn: 26, rot: -110, c: 2, d: 0.07, s: 0.7 },
-  { dx: 46, up: 64, dn: 22, rot: 100, c: 4, d: 0.11, s: 0.72 },
-  { dx: -6, up: 68, dn: 30, rot: -30, c: 0, d: 0.05, s: 0.66 },
-  { dx: 8, up: 72, dn: 24, rot: 44, c: 3, d: 0.12, s: 0.62 },
-  { dx: -68, up: 46, dn: 30, rot: -150, c: 5, d: 0.13, s: 0.58 },
-  { dx: 66, up: 48, dn: 28, rot: 140, c: 2, d: 0.14, s: 0.56 },
+  { dx: -58, up: 34, dn: 48, rot: -150, c: 2, d: 0.02, s: 1.0 },
+  { dx: 54, up: 30, dn: 54, rot: 130, c: 0, d: 0.06, s: 0.9 },
+  { dx: -22, up: 54, dn: 40, rot: -80, c: 4, d: 0.0, s: 0.85 },
+  { dx: 24, up: 58, dn: 34, rot: 95, c: 1, d: 0.03, s: 0.95 },
+  { dx: -80, up: 12, dn: 58, rot: -190, c: 3, d: 0.09, s: 0.8 },
+  { dx: 82, up: 10, dn: 60, rot: 180, c: 5, d: 0.1, s: 0.82 },
+  { dx: -42, up: 62, dn: 26, rot: -120, c: 2, d: 0.07, s: 0.7 },
+  { dx: 46, up: 64, dn: 22, rot: 110, c: 4, d: 0.11, s: 0.72 },
+  { dx: -6, up: 68, dn: 30, rot: -40, c: 0, d: 0.05, s: 0.66 },
+  { dx: 8, up: 72, dn: 24, rot: 50, c: 3, d: 0.12, s: 0.62 },
+  { dx: -68, up: 46, dn: 30, rot: -160, c: 5, d: 0.13, s: 0.58 },
+  { dx: 66, up: 48, dn: 28, rot: 150, c: 2, d: 0.14, s: 0.56 },
+  { dx: -34, up: 26, dn: 62, rot: -100, c: 1, d: 0.15, s: 0.66 },
+  { dx: 36, up: 24, dn: 64, rot: 120, c: 4, d: 0.16, s: 0.64 },
+];
+// teardrop petal, ~11 wide × 18 tall, local origin at its centre
+const PETAL_D = 'M0 9 C-3.9 5.6 -5.7 1.2 -4.9 -3.8 C-4.3 -6.9 -2 -8.7 0 -9.3 C2 -8.7 4.3 -6.9 4.9 -3.8 C5.7 1.2 3.9 5.6 0 9 Z';
+// twinkle positions around the bow (shown on the tap itself)
+const TAP_STARS: Array<[number, number, number]> = [
+  [100, 74, 0], [140, 76, 0.05], [120, 60, 0.1], [86, 92, 0.08], [154, 92, 0.12], [120, 84, 0.03],
 ];
 const SPARKS: Array<[number, number]> = [
   [-46, -54], [54, -64], [-12, -86], [32, -32], [-72, -20], [76, -38], [4, -102], [-34, -72],
@@ -66,6 +74,12 @@ export function GiftBox({
             <stop offset="55%" stopColor="#ffe9b8" stopOpacity="0.5" />
             <stop offset="100%" stopColor="#ffe9b8" stopOpacity="0" />
           </radialGradient>
+          {/* light beams fade out toward their tips */}
+          <linearGradient id="ffRayGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#fff6d8" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="#ffe9b8" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#ffe9b8" stopOpacity="0" />
+          </linearGradient>
           {/* keeps the glow and rays above the box rim so nothing washes over the front */}
           <clipPath id="ffBoxTopClip">
             <rect x="0" y="0" width="240" height="111" />
@@ -88,25 +102,29 @@ export function GiftBox({
           </g>
         </g>
 
-        {/* glow + rays spilling out above the rim */}
+        {/* once the lid leaves: the dark open mouth, then glow + rays spilling above the rim */}
         {live && (
-          <g clipPath="url(#ffBoxTopClip)" style={{ pointerEvents: 'none' }}>
-            <ellipse className="ff-bx-glow" cx="120" cy="106" rx="98" ry="30" fill="url(#ffBoxGlow)" />
-            <ellipse className="ff-bx-glow" cx="120" cy="106" rx="72" ry="8" fill="#fff6da" style={{ animationDelay: '0.14s' }} />
-            {RAYS.map((deg, i) => (
-              <g key={deg} transform={`rotate(${deg} 120 106)`}>
-                <path
-                  className="ff-bx-ray"
-                  d="M120 106 L120 4"
-                  fill="none"
-                  stroke="#fff3cf"
-                  strokeWidth={3.2}
-                  strokeLinecap="round"
-                  style={{ animationDelay: `${0.18 + i * 0.035}s` }}
-                />
-              </g>
-            ))}
-          </g>
+          <>
+            <ellipse cx="120" cy="109" rx="77" ry="8.5" fill="#000" opacity="0.1" style={{ pointerEvents: 'none' }} />
+            <ellipse cx="120" cy="109" rx="70" ry="6.5" fill="#3a2b2e" opacity="0.1" style={{ pointerEvents: 'none' }} />
+            <g clipPath="url(#ffBoxTopClip)" style={{ pointerEvents: 'none' }}>
+              <ellipse className="ff-bx-glow" cx="120" cy="107" rx="90" ry="24" fill="url(#ffBoxGlow)" />
+              <ellipse className="ff-bx-glow" cx="120" cy="107" rx="62" ry="5.5" fill="#fff3cc" style={{ animationDelay: '0.14s' }} />
+              {RAYS.map((deg, i) => (
+                <g key={deg} transform={`rotate(${deg} 120 106)`}>
+                  <path
+                    className="ff-bx-ray"
+                    d="M120 106 L120 2"
+                    fill="none"
+                    stroke="url(#ffRayGrad)"
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    style={{ animationDelay: `${0.18 + i * 0.035}s` }}
+                  />
+                </g>
+              ))}
+            </g>
+          </>
         )}
 
         {/* lid — pops up with overshoot, hangs for a beat, then cartwheels off */}
@@ -127,6 +145,25 @@ export function GiftBox({
           </g>
         </g>
 
+        {/* tap sparkle — ring pulse + twinkles at the bow the instant it is touched */}
+        {live && (
+          <g style={{ pointerEvents: 'none' }}>
+            <ellipse className="ff-bx-tap-ring" cx="120" cy="92" rx="68" ry="21" fill="none" stroke="#f4c95e" strokeWidth={3} />
+            {TAP_STARS.map(([x, y, d], i) => (
+              <g key={i} transform={`translate(${x} ${y})`}>
+                <path
+                  className="ff-bx-tap-star"
+                  d="M0 -7.6 L1.9 -1.9 L7.6 0 L1.9 1.9 L0 7.6 L-1.9 1.9 L-7.6 0 L-1.9 -1.9 Z"
+                  fill={i % 3 === 0 ? '#fffdf8' : '#f6cf62'}
+                  stroke={i % 3 === 0 ? '#f4c95e' : '#fffdf8'}
+                  strokeWidth={0.7}
+                  style={{ animationDelay: `${d}s` }}
+                />
+              </g>
+            ))}
+          </g>
+        )}
+
         {/* little gift tag swinging on the box */}
         <g transform="rotate(-8 178 128)">
           <g className="ff-bx-tag">
@@ -140,18 +177,21 @@ export function GiftBox({
         {live && (
           <g style={{ pointerEvents: 'none' }}>
             {PETALS.map((p, i) => (
-              <motion.ellipse
+              <motion.path
                 key={`p${i}`}
-                rx={5.5 * p.s}
-                ry={8.8 * p.s}
+                d={PETAL_D}
                 fill={PETAL_COLORS[p.c]}
-                initial={{ x: 120, y: 106, opacity: 0, rotate: 0, scale: 0.35 }}
+                stroke="#fffdf8"
+                strokeOpacity={0.4}
+                strokeWidth={0.55}
+                initial={{ x: 120, y: 106, opacity: 0, rotate: 0, scale: 0.34 * p.s }}
                 animate={{
-                  x: [120, 120 + p.dx * 0.72, 120 + p.dx, 120 + p.dx * 1.02],
-                  y: [106, 106 - p.up, 106 + p.dn * 0.72, 106 + p.dn],
+                  x: [120, 120 + p.dx * 0.78, 120 + p.dx * 1.1, 120 + p.dx * 1.12],
+                  y: [106, 106 - p.up * 1.08, 106 + p.dn * 0.78, 106 + p.dn * 1.05],
                   opacity: [0, 1, 1, 0],
-                  rotate: [0, p.rot * 0.5, p.rot * 0.85, p.rot],
-                  scale: [0.35, 1, 0.95, 0.8],
+                  // flutter: fast first turn, slow settle
+                  rotate: [0, p.rot * 0.42, p.rot * 0.82, p.rot * 1.12],
+                  scale: [0.34 * p.s, 1.15 * p.s, 1.08 * p.s, 0.9 * p.s],
                 }}
                 transition={{ duration: 1.35, delay: 0.17 + p.d, times: [0, 0.36, 0.72, 1], ease: 'easeOut' }}
               />
