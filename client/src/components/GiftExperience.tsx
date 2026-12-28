@@ -94,7 +94,7 @@ export function GiftExperience({
             )}
             <GiftBox
               opening={false}
-              boxColor={snapshot.wrapping?.color ?? '#e9c9cd'}
+              boxColor={vibe?.config?.palette?.card ?? '#fffaf6'}
               ribbonColor={snapshot.ribbon?.color ?? '#c9747f'}
               onOpen={open}
               reducedMotion={reducedMotion}
@@ -108,7 +108,7 @@ export function GiftExperience({
           <motion.div key="opening" className="ff-gift-box-stage" exit={{ opacity: 0 }}>
             <GiftBox
               opening
-              boxColor={snapshot.wrapping?.color ?? '#e9c9cd'}
+              boxColor={vibe?.config?.palette?.card ?? '#fffaf6'}
               ribbonColor={snapshot.ribbon?.color ?? '#c9747f'}
               reducedMotion={reducedMotion}
             />

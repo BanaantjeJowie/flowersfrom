@@ -101,7 +101,7 @@ export function DashboardPage(): ReactElement {
           <div>
             <h1 style={{ fontSize: 34 }}>Your bouquets</h1>
             <p className="ff-font-hand" style={{ margin: '4px 0 0', fontSize: 19, color: 'var(--ink-soft)' }}>
-              a little bouquet, a lot of love 🌸
+              a little bouquet, a lot of love
             </p>
           </div>
           <button className="ff-btn ff-btn-primary" onClick={createNew} disabled={busyId === -1} style={{ fontSize: 15 }}>

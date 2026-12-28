@@ -54,7 +54,7 @@ export function BouquetCanvas({
   const pointerDown = useCallback((e: React.PointerEvent, f: RenderFlower) => {
     if (!interactive || f.id === undefined || !onMove) return;
     e.preventDefault();
-    (e.target as Element).setPointerCapture?.(e.pointerId);
+    try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch { /* synthetic events */ }
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const fx = ((e.clientX - rect.left) / rect.width) * 100;
@@ -79,7 +79,7 @@ export function BouquetCanvas({
     <div
       ref={canvasRef}
       className={`ff-canvas ${className}`}
-      style={{ position: 'relative', overflow: 'hidden', borderRadius: 'inherit', touchAction: interactive ? 'none' : undefined, ...style }}
+      style={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', borderRadius: 'inherit', touchAction: interactive ? 'none' : undefined, ...style }}
       onPointerMove={interactive ? pointerMove : undefined}
       onPointerUp={interactive ? pointerUp : undefined}
       onPointerLeave={interactive ? pointerUp : undefined}
@@ -88,7 +88,7 @@ export function BouquetCanvas({
       <BackgroundLayer config={background} />
 
       {/* wrapping paper (bottom of canvas) */}
-      <div style={{ position: 'absolute', left: '22%', width: '56%', top: '52%', height: '46%', zIndex: 10, pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: '20%', width: '60%', top: '24%', height: '78%', zIndex: 10, pointerEvents: 'none' }}>
         <Wrapping style={wrapping.style} color={wrapping.color} />
       </div>
 
@@ -148,7 +148,7 @@ export function BouquetCanvas({
       </AnimatePresence>
 
       {/* ribbon over the wrapping */}
-      <div style={{ position: 'absolute', left: '22%', width: '56%', top: '52%', height: '46%', zIndex: 240, pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: '20%', width: '60%', top: '24%', height: '78%', zIndex: 240, pointerEvents: 'none' }}>
         <Ribbon style={ribbon.style} color={ribbon.color} />
       </div>
 

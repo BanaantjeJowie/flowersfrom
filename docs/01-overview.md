@@ -1,0 +1,35 @@
+# Flowersfrom — Overview
+
+**A little bouquet, a lot of love.**
+
+Flowersfrom is a self-hosted web application for creating and sending interactive digital flower gifts. An administrator arranges a bouquet in a visual studio and publishes it as a unique link. The recipient opens the link without any account, sees an illustrated closed gift box, opens it, and the bouquet blooms in with their personalised message.
+
+## The workflow
+
+1. Sign in at `/login`
+2. Open the Dashboard → **+ New bouquet** (or pick an existing one)
+3. In the Bouquet Studio: add flowers from the library, drag them into place, pick colour variants
+4. Choose background, vibe, wrapping and ribbon in the **Scene** tab
+5. Write the message and choose typography + animation in the **Text** tab
+6. Try **▷ Preview** to experience the gift exactly as the recipient will
+7. Save, then press **Publish** — a new unguessable link appears
+8. Send the link; the recipient opens `/gift/<token>` and taps the box
+
+## What ships
+
+| Piece | Details |
+| --- | --- |
+| Flower library | 20 hand-illustrated SVG sprites: 14 flowers, 4 foliage, 2 fillers; 44 colour variants in total |
+| Backgrounds | 10 (solids, gradients, petal/leaf patterns, paper grain) |
+| Vibes | 9 — palette, decoration style (hearts, petals, sparkles, leaves, confetti) and motion intensity |
+| Wrapping / ribbon | cone, wrap, basket / bow, ribbon, twine, or none |
+| Message | title, recipient, sender, main + secondary message, signature; 4 fonts, 4 sizes, alignment, below or over the canvas; 6 animations with delay |
+| Presets | 6 built-in + user-saved presets |
+| Publishing | immutable snapshots; multiple links per bouquet; individual revoke |
+
+## Status
+
+- Production URL: `http://192.168.0.115:3300`
+- Host: `bananafin` (192.168.0.115), tarball deploy in `~/flowersfrom`, Docker Compose project `flowersfrom`
+- Containers: `flowersfrom-db`, `flowersfrom-api`, `flowersfrom-web`
+- Data: Postgres volume `flowersfrom_db`

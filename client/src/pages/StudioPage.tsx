@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
 import { Logo } from '../components/Logo';
+import { BackgroundLayer } from '../components/BackgroundLayer';
 import { BouquetCanvas, type RenderFlower } from '../components/BouquetCanvas';
 import { GiftExperience } from '../components/GiftExperience';
 import { LibraryPanel, Inspector, type InspectorTab } from '../studio/Panels';
@@ -526,7 +527,12 @@ export function StudioPage(): ReactElement {
             className="ff-preview-backdrop"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           >
-            <GiftExperience snapshot={previewSnapshot} previewMode onExit={() => setPreviewOpen(false)} />
+            <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
+              <BackgroundLayer config={previewSnapshot.background.config} />
+            </div>
+            <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
+              <GiftExperience snapshot={previewSnapshot} previewMode onExit={() => setPreviewOpen(false)} />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -41,9 +41,9 @@
 .ff-gift-reveal {
   width: min(560px, 94vw);
   display: grid;
-  gap: 18px;
+  gap: 14px;
   justify-items: center;
-  padding: 12px 0 28px;
+  padding: 8px 0 20px;
 }
 
 .ff-gift-canvas-wrap {
@@ -54,7 +54,7 @@
 .ff-gift-canvas-card {
   width: 100%;
   aspect-ratio: 4 / 5;
-  max-height: 68vh;
+  max-height: 60vh;
   border-radius: var(--r-lg);
   overflow: hidden;
   box-shadow: var(--shadow-lift);

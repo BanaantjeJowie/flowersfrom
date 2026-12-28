@@ -5,11 +5,11 @@ import { motion, type Variants } from 'framer-motion';
 import type { ReactElement } from 'react';
 import type { AnimationConfig, TypographyConfig } from '../lib/types';
 
-const FONT_CLASS: Record<string, string> = {
-  display: 'ff-font-display',
-  body: 'ff-font-body',
-  hand: 'ff-font-hand',
-  rounded: 'ff-font-rounded',
+const FONT_VAR: Record<string, string> = {
+  display: 'var(--font-display)',
+  body: 'var(--font-body)',
+  hand: 'var(--font-hand)',
+  rounded: 'var(--font-body)',
 };
 
 const SIZE: Record<string, string> = {
@@ -33,7 +33,7 @@ export function AnimatedMessage({
   reducedMotion?: boolean;
   startDelaySec?: number;
 }): ReactElement {
-  const fontClass = FONT_CLASS[typography.fontFamily] ?? 'ff-font-display';
+  const fontFamily = FONT_VAR[typography.fontFamily] ?? 'var(--font-display)';
   const mainSize = SIZE[typography.fontSize] ?? SIZE.medium;
   const delay = (animation.delay ?? 0) / 1000 + startDelaySec;
 
@@ -49,7 +49,7 @@ export function AnimatedMessage({
         const isSig = block.role === 'signature';
         const isRecipient = block.role === 'recipient';
         const size = isMain ? mainSize : isRecipient ? `calc(${mainSize} * 1.12)` : isSig ? 'calc(' + mainSize + ' * 0.82)' : 'calc(' + mainSize + ' * 0.78)';
-        const family = isSig && typography.fontFamily !== 'hand' ? 'var(--font-hand)' : fontClass;
+        const family = isSig ? 'var(--font-hand)' : fontFamily;
         const letterSpacing = typography.letterSpacing === 'wide' ? '0.08em' : undefined;
 
         if (reducedMotion) {
