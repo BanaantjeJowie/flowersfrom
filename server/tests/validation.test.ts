@@ -70,6 +70,20 @@ describe('bouquet schema', () => {
       assert.equal(r.data.mainMessage, '');
     }
   });
+
+  test('stem defaults to false, accepts true, and typography accepts over/wide', () => {
+    const r = flowerPlacementSchema.safeParse(validFlower);
+    assert.ok(r.success);
+    if (r.success) assert.equal(r.data.stem, false);
+    const r3 = flowerPlacementSchema.safeParse({ ...validFlower, stem: true });
+    assert.ok(r3.success);
+    if (r3.success) assert.equal(r3.data.stem, true);
+    const r2 = bouquetSchema.safeParse({
+      ...validBouquet,
+      typography: { ...validBouquet.typography, position: 'over', letterSpacing: 'wide' },
+    });
+    assert.ok(r2.success, JSON.stringify(r2.error?.issues));
+  });
 });
 
 describe('auth schemas', () => {

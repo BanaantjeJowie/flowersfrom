@@ -163,7 +163,7 @@ api.get('/bouquets', requireAuth, async (req, res) => {
        (SELECT COUNT(*) FROM bouquet_flowers bf WHERE bf.bouquet_id = b.id) AS flower_count,
        (SELECT COALESCE(json_agg(json_build_object(
           'kind', bf.kind, 'flower', bf.flower_key, 'variant', bf.color_variant,
-          'x', bf.x, 'y', bf.y, 'scale', bf.scale, 'rotation', bf.rotation, 'zIndex', bf.z_index
+          'x', bf.x, 'y', bf.y, 'scale', bf.scale, 'rotation', bf.rotation, 'zIndex', bf.z_index, 'stem', bf.stem
         ) ORDER BY bf.z_index), '[]'::json)
         FROM bouquet_flowers bf WHERE bf.bouquet_id = b.id) AS preview
      FROM bouquets b
@@ -188,7 +188,7 @@ api.get('/bouquets/:id', requireAuth, async (req, res) => {
   );
   if (rows.length === 0) { res.status(404).json({ error: 'bouquet not found' }); return; }
   const flowers = await query(
-    `SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index, sort_order
+    `SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index, stem, sort_order
      FROM bouquet_flowers WHERE bouquet_id = $1 ORDER BY sort_order, id`,
     [id],
   );
@@ -207,7 +207,7 @@ api.get('/bouquets/:id', requireAuth, async (req, res) => {
     animation: rows[0].animation,
     flowers: flowers.rows.map((f: any) => ({
       kind: f.kind, flower: f.flower_key, variant: f.color_variant,
-      x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.z_index,
+      x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.z_index, stem: Boolean(f.stem),
     })),
     publications: pubs.rows.map((p: any) => ({
       token: p.token,
@@ -244,9 +244,9 @@ async function writeBouquet(client: { query: (s: string, p?: any[]) => Promise<a
   for (let i = 0; i < flowers.length; i++) {
     const f = flowers[i];
     await client.query(
-      `INSERT INTO bouquet_flowers (bouquet_id, sort_order, kind, flower_key, color_variant, x, y, scale, rotation, z_index)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [id, i, f.kind, f.flower, f.variant, f.x, f.y, f.scale, f.rotation, f.zIndex],
+      `INSERT INTO bouquet_flowers (bouquet_id, sort_order, kind, flower_key, color_variant, x, y, scale, rotation, z_index, stem)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [id, i, f.kind, f.flower, f.variant, f.x, f.y, f.scale, f.rotation, f.zIndex, Boolean(f.stem)],
     );
   }
   return id as number;
@@ -292,7 +292,7 @@ api.post('/bouquets/:id/duplicate', requireAuth, async (req, res) => {
   const { rows } = await query('SELECT * FROM bouquets WHERE id = $1', [id]);
   if (rows.length === 0) { res.status(404).json({ error: 'bouquet not found' }); return; }
   const b = rows[0];
-  const flowers = await query('SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index FROM bouquet_flowers WHERE bouquet_id = $1 ORDER BY sort_order, id', [id]);
+  const flowers = await query('SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index, stem FROM bouquet_flowers WHERE bouquet_id = $1 ORDER BY sort_order, id', [id]);
   const { rows: ins } = await query(
     `INSERT INTO bouquets (title, recipient_name, sender_name, main_message, secondary_message, signature,
       background_key, vibe_key, wrapping, ribbon, typography, animation, created_by)
@@ -304,9 +304,9 @@ api.post('/bouquets/:id/duplicate', requireAuth, async (req, res) => {
   for (let i = 0; i < flowers.rows.length; i++) {
     const f = flowers.rows[i];
     await query(
-      `INSERT INTO bouquet_flowers (bouquet_id, sort_order, kind, flower_key, color_variant, x, y, scale, rotation, z_index)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [newId, i, f.kind, f.flower_key, f.color_variant, f.x, f.y, f.scale, f.rotation, f.z_index],
+      `INSERT INTO bouquet_flowers (bouquet_id, sort_order, kind, flower_key, color_variant, x, y, scale, rotation, z_index, stem)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [newId, i, f.kind, f.flower_key, f.color_variant, f.x, f.y, f.scale, f.rotation, f.z_index, Boolean(f.stem)],
     );
   }
   res.status(201).json({ id: newId });
@@ -329,13 +329,13 @@ api.post('/bouquets/:id/save-as-preset', requireAuth, async (req, res) => {
   );
   if (full.rows.length === 0) { res.status(404).json({ error: 'bouquet not found' }); return; }
   const b = full.rows[0];
-  const flowers = await query('SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index FROM bouquet_flowers WHERE bouquet_id = $1 ORDER BY sort_order, id', [id]);
+  const flowers = await query('SELECT kind, flower_key, color_variant, x, y, scale, rotation, z_index, stem FROM bouquet_flowers WHERE bouquet_id = $1 ORDER BY sort_order, id', [id]);
   const config = {
     background: b.background_key, vibe: b.vibe_key,
     wrapping: b.wrapping, ribbon: b.ribbon, typography: b.typography, animation: b.animation,
     flowers: flowers.rows.map((f: any) => ({
       kind: f.kind, flower: f.flower_key, variant: f.color_variant,
-      x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.z_index,
+      x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.z_index, stem: Boolean(f.stem),
     })),
   };
   const { rows } = await query(

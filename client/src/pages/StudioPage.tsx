@@ -89,6 +89,7 @@ export function StudioPage(): ReactElement {
           flowers: b.flowers.map((f) => ({
             kind: f.kind, flower: f.flower, variant: f.variant ?? '',
             x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.zIndex,
+            stem: Boolean(f.stem),
           })),
         });
         setPublications(b.publications);
@@ -162,6 +163,7 @@ export function StudioPage(): ReactElement {
           kind: ft.category, flower: ft.key, variant: ft.variants[0]?.key ?? '',
           x: Math.round(jitterX * 10) / 10, y: Math.round(jitterY * 10) / 10,
           scale: 1, rotation: Math.round((Math.random() - 0.5) * 16), zIndex: maxZ + 1,
+          stem: false,
         }],
       };
     });
@@ -276,6 +278,7 @@ export function StudioPage(): ReactElement {
       flowers: Array.isArray(cfg.flowers) ? cfg.flowers.map((f: any) => ({
         kind: f.kind, flower: f.flower, variant: f.variant ?? '',
         x: f.x, y: f.y, scale: f.scale ?? 1, rotation: f.rotation ?? 0, zIndex: f.zIndex ?? 0,
+        stem: Boolean(f.stem),
       })) : d.flowers,
     }));
     setSelected(null);

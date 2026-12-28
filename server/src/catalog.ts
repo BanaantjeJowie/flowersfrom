@@ -60,6 +60,7 @@ export interface PresetDef {
     flowers: Array<{
       kind: string; flower: string; variant: string;
       x: number; y: number; scale: number; rotation: number; zIndex: number;
+      stem?: boolean;
     }>;
   };
 }
@@ -205,6 +206,8 @@ const fan = (items: FanItem[]) =>
     scale: scale ?? 1,
     rotation: rotation ?? 0,
     zIndex: i,
+    // blooms get a stem (tucked into the wrapping); foliage sprites carry their own
+    stem: kind === 'flower',
   }));
 
 export const PRESETS: PresetDef[] = [
@@ -357,6 +360,12 @@ export async function seedCatalog(): Promise<void> {
       await query(
         'INSERT INTO presets (name, description, config, is_builtin) VALUES ($1, $2, $3, TRUE)',
         [p.name, p.description, JSON.stringify(p.config)],
+      );
+    } else {
+      // built-in preset definitions live in code — keep existing rows in sync
+      await query(
+        'UPDATE presets SET description = $2, config = $3 WHERE id = $1',
+        [rows[0].id, p.description, JSON.stringify(p.config)],
       );
     }
   }

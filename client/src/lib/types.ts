@@ -73,6 +73,7 @@ export interface FlowerPlacement {
   scale: number; // 0.3 - 3
   rotation: number; // -180..180
   zIndex: number;
+  stem?: boolean;
 }
 
 export interface TypographyConfig {

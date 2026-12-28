@@ -178,6 +178,19 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
       )}
 
       <div>
+        <span className="ff-label">Stem</span>
+        <button
+          className={`ff-chip ${f.stem ? 'ff-chip-active' : ''}`}
+          style={{ fontSize: 12.5, padding: '5px 12px' }}
+          aria-pressed={Boolean(f.stem)}
+          onClick={() => patchFlower(idx, { stem: !f.stem })}
+          title="Draw a stem from this element down into the wrapping"
+        >
+          {f.stem ? '● stem on' : '○ add stem'}
+        </button>
+      </div>
+
+      <div>
         <span className="ff-label">Size · {f.scale.toFixed(2)}×</span>
         <input className="ff-range" type="range" min={0.3} max={2.5} step={0.05} value={f.scale}
           onChange={(e) => patchFlower(idx, { scale: Number(e.target.value) })} />

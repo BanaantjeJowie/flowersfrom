@@ -12,6 +12,7 @@ export interface SnapshotFlower {
   variant: string;
   colors: { primary: string; secondary: string; accent: string; center: string };
   x: number; y: number; scale: number; rotation: number; zIndex: number;
+  stem: boolean;
 }
 
 export interface GiftSnapshot {
@@ -45,7 +46,7 @@ export async function buildSnapshot(bouquetId: number): Promise<GiftSnapshot> {
   const b = bRes.rows[0];
 
   const fRes = await query(
-    `SELECT bf.kind, bf.flower_key, bf.color_variant, bf.x, bf.y, bf.scale, bf.rotation, bf.z_index,
+    `SELECT bf.kind, bf.flower_key, bf.color_variant, bf.x, bf.y, bf.scale, bf.rotation, bf.z_index, bf.stem,
             ft.variants
      FROM bouquet_flowers bf
      JOIN flower_types ft ON ft.key = bf.flower_key
@@ -62,7 +63,7 @@ export async function buildSnapshot(bouquetId: number): Promise<GiftSnapshot> {
       flower: r.flower_key,
       variant: found?.key ?? '',
       colors: found?.colors ?? { primary: '#e8a7b0', secondary: '#d98d99', accent: '#f4c9cf', center: '#e8b64c' },
-      x: r.x, y: r.y, scale: r.scale, rotation: r.rotation, zIndex: r.z_index,
+      x: r.x, y: r.y, scale: r.scale, rotation: r.rotation, zIndex: r.z_index, stem: Boolean(r.stem),
     };
   });
 

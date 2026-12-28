@@ -33,7 +33,7 @@ export function GiftExperience({
     () => snapshot.flowers.map((f, i) => ({
       id: i, kind: f.kind, flower: f.flower, variant: f.variant,
       colors: (f.colors ?? { primary: '#e8a7b0', secondary: '#d98d99', accent: '#f4c9cf', center: '#c9747f' }) as FlowerColors,
-      x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.zIndex,
+      x: f.x, y: f.y, scale: f.scale, rotation: f.rotation, zIndex: f.zIndex, stem: Boolean(f.stem),
     })),
     [snapshot.flowers],
   );

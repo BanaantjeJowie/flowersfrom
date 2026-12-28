@@ -11,6 +11,7 @@ export const flowerPlacementSchema = z.object({
   scale: z.number().min(0.3).max(3),
   rotation: z.number().min(-180).max(180),
   zIndex: z.number().int().min(0).max(200),
+  stem: z.boolean().optional().default(false),
 });
 
 export const typographySchema = z.object({
@@ -18,8 +19,8 @@ export const typographySchema = z.object({
   fontSize: z.enum(['small', 'medium', 'large', 'xlarge']),
   color: hexColor,
   align: z.enum(['left', 'center', 'right']),
-  position: z.enum(['below', 'overlay', 'top']),
-  letterSpacing: z.enum(['normal', 'wide', 'wider']),
+  position: z.enum(['below', 'over']),
+  letterSpacing: z.enum(['normal', 'wide']),
 });
 
 export const animationSchema = z.object({
