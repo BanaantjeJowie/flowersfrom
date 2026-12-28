@@ -38,19 +38,27 @@ export interface StemSpec {
 }
 
 // Where the stems gather: at the wrapping's mouth (so they disappear into the
-// opening and never appear beside/below the paper), or at the tie point of an
-// unwrapped hand-tied bunch. The wrapping layer in BouquetCanvas maps its
-// 0..100 box to left 20% / width 60% / top 24% / height 78% of the canvas:
-//   cone  mouth y_wrap 30  → 24 + 0.78*30 = 47.4   (bind a touch inside: 47.8)
-//   wrap  top edge bulge (20,36) Q (50,26) (80,36) → centre 48.2 (bind 49.4)
-//   basket rim y_wrap 44  → 58.3 (bind 58.8)
-//   none  → the twine tie at (50, 84)
+// opening and never appear beside/below the paper), or at the twine tie of an
+// unwrapped hand-tied bunch.
+//
+// Canvas mapping of the wrapping/ribbon layer (BouquetCanvas): a div at
+// left 20% / width 60% / top 24% / height 78%, holding a square SVG (viewBox
+// 0 0 100 100, default preserveAspectRatio "meet") → the square is side 60% of
+// the canvas WIDTH = 0.6 * 0.8 = 48% of the canvas HEIGHT, centred vertically in
+// the 78%-tall layer. So:
+//   x_canvas = 20 + 0.60 * x_wrap
+//   y_canvas = 24 + (78 - 48) / 2 + 0.48 * y_wrap = 39 + 0.48 * y_wrap
+// (NOT 24 + 0.78*y_wrap — that was the earlier mistake: stems met in mid-air.)
+//   cone  mouth y_wrap 30                     → 39 + 14.4 = 53.4  (bind 53.7)
+//   wrap  top bulge (20,36) Q (50,26) (80,36) → centre y_wrap 31 → 53.9 (bind 54.4)
+//   basket rim y_wrap 44                      → 60.1 (bind 60.4)
+//   none  twine tie y_wrap 72 (TIES.none)     → 73.6
 const CANVAS_ASPECT = 0.8; // W/H of the 4:5 canvas
 export const STEM_BINDS: Record<string, { x: number; y: number }> = {
-  cone: { x: 50, y: 47.8 },
-  wrap: { x: 50, y: 49.4 },
-  basket: { x: 50, y: 58.8 },
-  none: { x: 50, y: 84 },
+  cone: { x: 50, y: 53.7 },
+  wrap: { x: 50, y: 54.4 },
+  basket: { x: 50, y: 60.4 },
+  none: { x: 50, y: 73.6 },
 };
 
 // Sprites that draw their own stem: [attach y, stroke width, colour in the 100-box].
