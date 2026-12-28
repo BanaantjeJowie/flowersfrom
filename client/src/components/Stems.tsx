@@ -3,10 +3,11 @@
 // beneath the flower heads and beneath the wrapping paper, so stems disappear
 // into the cone/basket naturally.
 //
-// When the gift reveal animation runs (`reveal`), each stem grows downward
-// out of its flower head in lockstep with that flower's bloom-in delay.
+// When the gift reveal animation runs (`reveal`), each stem grows downward out
+// of its flower head in lockstep with that flower's bloom-in delay. The grow is
+// a plain CSS keyframe animation (see `.ff-stem-reveal` in styles/base.css) so
+// the scale origin is pinned to the top of the stem (the flower head).
 
-import { motion } from 'framer-motion';
 import type { ReactElement } from 'react';
 
 export interface StemSpec {
@@ -18,7 +19,6 @@ export interface StemSpec {
 // Where the stems gather — inside the wrapping paper (above the cone tip).
 const BIND_X = 50;
 const BIND_Y = 84;
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function Stems({
   stems, reveal = false, revealDelay = 0,
@@ -42,22 +42,15 @@ export function Stems({
         const d = `M ${s.x} ${s.y + 3} Q ${cx} ${cy} ${BIND_X} ${BIND_Y}`;
         // same stagger formula as the flower bloom in BouquetCanvas
         const delay = revealDelay + 0.35 + s.index * 0.13;
-        const anim = reveal
-          ? {
-              initial: { scaleY: 0, opacity: 0 },
-              animate: { scaleY: 1, opacity: 1 },
-              transition: { delay, duration: 0.55, ease: EASE },
-            }
-          : {};
         return (
-          <motion.g
+          <g
             key={`${s.x}-${s.y}-${s.index}`}
-            style={{ transformBox: 'fill-box', transformOrigin: '50% 0%' }}
-            {...anim}
+            className={reveal ? 'ff-stem-reveal' : undefined}
+            style={reveal ? { animationDelay: `${delay}s` } : undefined}
           >
             <path d={d} fill="none" stroke="#a3b295" strokeWidth={3.4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <path d={d} fill="none" stroke="#7d947a" strokeWidth={1.3} strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={0.55} />
-          </motion.g>
+          </g>
         );
       })}
     </svg>

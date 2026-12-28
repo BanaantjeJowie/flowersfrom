@@ -140,6 +140,25 @@ button { font-family: inherit; }
 /* focus visibility for a11y */
 :focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
 
+/* stem grow-in during the gift reveal — pinned to the top of each stem
+   (the flower head) so the stem extends downward out of the bloom */
+.ff-stem-reveal {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ff-stem-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ff-stem-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
