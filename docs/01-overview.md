@@ -9,7 +9,7 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 1. Sign in at `/login`
 2. Open the Dashboard → **+ New bouquet** (or pick an existing one)
 3. In the Bouquet Studio: add flowers from the library, drag them into place, right-drag (or use the ↻ knob) to rotate, scroll to resize, pick colour variants, layer order and toggle a stem per element
-4. Choose background, vibe, wrapping and ribbon in the **Scene** tab
+4. Choose background, vibe (a whole scene: decoration + motion + suggested background/font), wrapping and ribbon in the **Scene** tab — the ribbon re-ties itself to whatever wrapping you pick
 5. Write the message and choose typography + animation in the **Text** tab
 6. Try **▷ Preview** to experience the gift exactly as the recipient will
 7. Flowers are drawn behind the wrapping cone/basket so the bouquet reads as sitting *in* it; the ribbon ties the mouth
@@ -22,12 +22,12 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 | --- | --- |
 | Flower library | 37 hand-illustrated SVG sprites: 19 flowers (rose … magnolia, plus ranunculus, gerbera, dahlia, iris, orchid), 9 foliage & branches (eucalyptus, fern, olive, sage, willow, ruscus, monstera, fan palm, dried twig), 9 fillers (baby's breath, wax flower, statice, bunny tails, pampas, wheat, cotton, billy buttons, thistle); 139 colour variants in total; per-element **stem** toggle (Element tab) |
 | Backgrounds | 10 (solids, gradients, petal/leaf patterns, paper grain) |
-| Vibes | 9 — palette, decoration style (hearts, petals, sparkles, leaves, confetti) and motion intensity |
-| Wrapping / ribbon | cone, wrap, basket / bow, ribbon, twine, or none |
+| Vibes | 9 scene presets — palette, ambient decoration (hearts, petals, sparkles, confetti, leaves, **shimmer** golden motes — used by *Elegant* and *Cozy*), motion intensity, suggested background and display font. Picking a vibe follows with its suggested background & font when the current ones are still the previous vibe's suggestions |
+| Wrapping / ribbon | cone, wrap, basket, none / bow, ribbon (sash), twine, none — the ribbon ties to the chosen wrapping: per-wrapping tie line, band half-width, bow scale and tail length (cone → bow on the top band; wrap → sash across the paper; basket → smaller bow/twine on the rim; none → small tie around the stems) |
 | Message | title, recipient, sender, main + secondary message, signature; 4 fonts, 4 sizes, alignment, below or over the canvas; 6 animations with delay |
-| Presets | 8 built-in (incl. Dried Meadow, Cottage Garden) + user-saved presets |
+| Presets | 15 built-in (Romantic, Spring Garden, Soft & Sweet, Wildflower Meadow, Sunshine, Pastel Dreams, Dried Meadow, Cottage Garden, Elegant Ivory, Starlit Garden, Market Basket, Peach Sunset, Berry Bloom, Kitchen Table, Golden Hour) + user-saved presets; each built-in carries wrapping, ribbon, typography, animation and sound mood |
 | Gift experience | Closed box → tap: gold tap sparkle (ring pulse + twinkles at the bow) → bow lets go, body ribbon lifts, box squashes & springs back → lid pops with overshoot, hangs, then cartwheels off → warm glow + tapered light beams spill above the rim → twinkling sparkle fountain (30 twinkles: 4-point stars, `+` crosses, dots) rises and drifts down → cross-fade to the bouquet card (flowers bloom in staggered, stems grow into the wrapping) → message animates (delay + style per bouquet). Replay button resets to the box. |
-| Sound & music | WebAudio-synthesised, no audio files, all tonal parts in **F major**: tap sparkle ping (C7–D7–F7), ribbon slide, paper rustle, box pop, whoosh, sparkle-bell cascade (F-major-pentatonic highs), F pad swell + music-box loop (I–vi–IV–V in F) that begins **when the bouquet appears** (not on the tap), chime F5–A5–C6–F6 at the message. Mute button on the gift page (`localStorage['ff-sound']`); per-gift switch in the studio (Text tab, `animation.sound`); pauses while the tab is hidden. |
+| Sound & music | WebAudio-synthesised, no audio files. Five choosable **moods**: Music box (F major, I–vi–IV–V, 0.42 s beats), Lullaby (C major, slow, soft), Waltz (G major, 3/4 oom-pah-pah), Starlight (D major, high celesta-like chimes), Playful (C major, short bouncy plucks). Each mood defines its own music loop **and** the tonal effects in the same key (tap sparkle, burst cascade, chime, bloom pad, pop pitch). The opening plays only effects; the tune fades in **when the bouquet appears**. Studio: Text tab → *Opening sounds & music* (On/Off + mood, `animation.sound` / `animation.soundMood`). Mute button on the gift page (`localStorage['ff-sound']`); pauses while the tab is hidden. |
 | Publishing | immutable snapshots; multiple links per bouquet; individual revoke |
 
 ## Accounts & invites

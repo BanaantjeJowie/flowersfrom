@@ -63,6 +63,16 @@ cd ~/flowersfrom && set -a && . ~/travel-hub/.env && set +a && python3 scripts/p
 
 Publishes `README.md` + `docs/01…06` into the BookStack book **Flowersfrom** (id 109, shelf *Projecten*); re-running updates the existing pages in place.
 
+## Catalog & presets
+
+Flowers, colour variants, backgrounds, vibes and the 15 built-in presets are code in `server/src/catalog.ts` and are **re-seeded on every API boot** (built-ins upserted by name; user-saved presets untouched). After deploying a catalog change, restart the api container (the deploy does this automatically with `--build api`) and reload the studio — new sprites, variants, vibe decorations and presets appear without any migration. Quick check:
+
+```bash
+docker exec flowersfrom-db psql -U flowersfrom -d flowersfrom \
+  -c "SELECT category, count(*) FROM flower_types GROUP BY category ORDER BY category;" \
+  -c "SELECT count(*) AS builtin_presets FROM presets WHERE is_builtin;"
+```
+
 ## Health & monitoring
 
 - `GET /api/health` → `{status:"ok", db:"up"}` (also the api container healthcheck)

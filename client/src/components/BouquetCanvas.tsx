@@ -269,7 +269,7 @@ export function BouquetCanvas({
 
       {/* ribbon over the wrapping */}
       <div style={{ position: 'absolute', left: '20%', width: '60%', top: '24%', height: '78%', zIndex: 240, pointerEvents: 'none' }}>
-        <Ribbon style={ribbon.style} color={ribbon.color} />
+        <Ribbon style={ribbon.style} color={ribbon.color} wrapping={wrapping.style} />
       </div>
 
       <Decorations vibe={vibe} />

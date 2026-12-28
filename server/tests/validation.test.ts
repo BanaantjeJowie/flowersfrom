@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { bouquetSchema, loginSchema, setupSchema, flowerPlacementSchema, registerSchema, accountSchema, inviteCreateSchema } from '../src/validation.js';
+import { bouquetSchema, loginSchema, setupSchema, flowerPlacementSchema, registerSchema, accountSchema, inviteCreateSchema, animationSchema } from '../src/validation.js';
 
 const validFlower = {
   kind: 'flower', flower: 'rose', variant: 'blush',
@@ -104,6 +104,17 @@ describe('account & invite schemas', () => {
     if (r.success) { assert.equal(r.data.expiresInDays, 7); assert.equal(r.data.note, ''); }
     assert.equal(inviteCreateSchema.safeParse({ expiresInDays: 99 }).success, false);
     assert.equal(inviteCreateSchema.safeParse({ expiresInDays: 0 }).success, false);
+  });
+});
+
+describe('animation schema', () => {
+  test('accepts the five sound moods and rejects unknown ones', () => {
+    for (const mood of ['musicbox', 'lullaby', 'waltz', 'starlight', 'playful']) {
+      assert.ok(animationSchema.safeParse({ style: 'fade', delay: 0, soundMood: mood }).success, mood);
+    }
+    assert.equal(animationSchema.safeParse({ style: 'fade', delay: 0, soundMood: 'polka' }).success, false);
+    assert.ok(animationSchema.safeParse({ style: 'fade', delay: 0 }).success);
+    assert.ok(animationSchema.safeParse({ style: 'fade', delay: 0, sound: false }).success);
   });
 });
 

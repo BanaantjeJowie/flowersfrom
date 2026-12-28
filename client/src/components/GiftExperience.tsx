@@ -10,7 +10,7 @@ import { BouquetCanvas, type RenderFlower } from './BouquetCanvas';
 import { GiftBox } from './GiftBox';
 import { AnimatedMessage } from './TextAnimator';
 import { Logo } from './Logo';
-import { play, startMusic, stopMusic, setSoundEnabled, readSoundPref } from '../lib/sound';
+import { play, startMusic, stopMusic, setSoundEnabled, readSoundPref, setMood } from '../lib/sound';
 
 type Phase = 'box' | 'opening' | 'reveal';
 const REVEAL_AT = 1150; // ms from tap to bouquet taking over
@@ -77,6 +77,8 @@ export function GiftExperience({
   const open = () => {
     if (phase !== 'box' || opening) return;
     setOpening(true);
+    // the bouquet's sound mood (key, loop, timbre, effect pitches)
+    setMood(snapshot.animation?.soundMood);
     if (audioLive) {
       if (reducedMotion) {
         play('chime');

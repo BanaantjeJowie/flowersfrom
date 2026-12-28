@@ -37,3 +37,13 @@
     opacity: 0;
   }
 }
+
+/* shimmer motes (elegant / cozy vibes): soft golden dust that twinkles */
+.ff-decoration-inner { display: block; width: 100%; height: 100%; }
+.ff-decoration-shimmer .ff-decoration-inner {
+  animation: ff-shimmer-twinkle 2.8s ease-in-out infinite;
+}
+@keyframes ff-shimmer-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.78); }
+  50% { opacity: 1; transform: scale(1.12); }
+}

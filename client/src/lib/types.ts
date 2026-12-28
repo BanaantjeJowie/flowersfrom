@@ -40,7 +40,7 @@ export interface VibeDef {
   config: {
     palette: { ink: string; accent: string; soft: string; card: string };
     fonts: { display: string; body: string };
-    decorations: 'petals' | 'sparkles' | 'hearts' | 'leaves' | 'confetti' | 'none';
+    decorations: 'petals' | 'sparkles' | 'hearts' | 'leaves' | 'confetti' | 'shimmer' | 'none';
     motion: 'calm' | 'gentle' | 'lively';
     suggestedBackground: string;
   };
@@ -85,11 +85,15 @@ export interface TypographyConfig {
   letterSpacing: 'normal' | 'wide';
 }
 
+export type SoundMood = 'musicbox' | 'lullaby' | 'waltz' | 'starlight' | 'playful';
+
 export interface AnimationConfig {
   style: 'fade' | 'typewriter' | 'float' | 'letters' | 'slide' | 'handwritten';
   delay: number; // ms 0-10000
-  /** opening sounds + music-box loop on the gift page (undefined = on) */
+  /** opening sounds + music loop on the gift page (undefined = on) */
   sound?: boolean;
+  /** sound world: music key/loop/timbre + matching effect pitches (undefined = musicbox) */
+  soundMood?: SoundMood;
 }
 
 export interface BouquetDraft {

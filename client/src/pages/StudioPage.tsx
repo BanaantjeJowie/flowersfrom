@@ -23,12 +23,12 @@ const DEFAULT_DRAFT: BouquetDraft = {
   mainMessage: '',
   secondaryMessage: '',
   signature: '',
-  backgroundKey: 'cream-paper',
+  backgroundKey: 'pink-watercolor',
   vibeKey: 'romantic',
   wrapping: { style: 'cone', color: '#e9c9cd' },
   ribbon: { style: 'bow', color: '#c9747f' },
   typography: { fontFamily: 'display', fontSize: 'medium', color: '#5c4247', align: 'center', position: 'below', letterSpacing: 'normal' },
-  animation: { style: 'fade', delay: 400 },
+  animation: { style: 'fade', delay: 400, soundMood: 'musicbox' },
   flowers: [],
 };
 

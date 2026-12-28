@@ -26,8 +26,10 @@ export const typographySchema = z.object({
 export const animationSchema = z.object({
   style: z.enum(['fade', 'typewriter', 'float', 'letters', 'slide', 'handwritten']),
   delay: z.number().int().min(0).max(10000),
-  /** play the little opening sounds + music-box loop on the gift page (default: true) */
+  /** play the little opening sounds + music loop on the gift page (default: true) */
   sound: z.boolean().optional(),
+  /** which sound world (music key/loop/timbre + matching effects), default 'musicbox' */
+  soundMood: z.enum(['musicbox', 'lullaby', 'waltz', 'starlight', 'playful']).optional(),
 });
 
 export const bouquetSchema = z.object({

@@ -4,6 +4,7 @@ import { useState, type ReactElement } from 'react';
 import { motion } from 'framer-motion';
 import type { Catalog, FlowerType, BouquetDraft } from '../lib/types';
 import { FlowerSprite } from '../flowers';
+import { SOUND_MOODS } from '../lib/sound';
 
 // ---------------------------------------------------------------- library
 
@@ -286,13 +287,34 @@ function SceneTab({ draft, catalog, patch }: InspectorProps): ReactElement {
               key={v.key}
               className={`ff-chip ${draft.vibeKey === v.key ? 'ff-chip-active' : ''}`}
               style={{ fontSize: 12.5, padding: '5px 12px' }}
-              title={`${v.name} · ${v.config.motion} motion`}
-              onClick={() => patch({ vibeKey: v.key })}
+              title={`${v.name} · ${v.config.decorations === 'none' ? 'no decoration' : v.config.decorations} · ${v.config.motion} motion`}
+              onClick={() => {
+                const prev = catalog.vibes.find((x) => x.key === draft.vibeKey);
+                const partial: Partial<BouquetDraft> = { vibeKey: v.key };
+                // a vibe is a whole scene: it follows with its background and display font
+                // when the current ones are still the previous vibe's suggestions
+                if (prev && v.config.suggestedBackground && draft.backgroundKey === prev.config.suggestedBackground) {
+                  partial.backgroundKey = v.config.suggestedBackground;
+                }
+                if (
+                  prev && draft.typography.fontFamily === prev.config.fonts.display &&
+                  v.config.fonts.display !== draft.typography.fontFamily
+                ) {
+                  partial.typography = {
+                    ...draft.typography,
+                    fontFamily: v.config.fonts.display as BouquetDraft['typography']['fontFamily'],
+                  };
+                }
+                patch(partial);
+              }}
             >
               {v.name}
             </button>
           ))}
         </div>
+        <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
+          A vibe is a whole scene: ambient decoration (hearts, petals, sparkles, confetti, leaves, golden shimmer), motion feel, plus a suggested background and display font when you haven't picked your own yet.
+        </p>
       </div>
 
       <div>
@@ -483,9 +505,34 @@ function TextTab({ draft, patch }: InspectorProps): ReactElement {
             Off
           </button>
         </div>
-        <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
-          Paper rustle, box pop, sparkles and a soft music-box tune while the gift opens. The recipient can mute it any time.
-        </p>
+
+        {draft.animation.sound !== false && (
+          <>
+            <span className="ff-label" style={{ marginTop: 12, display: 'block' }}>Sound mood</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {SOUND_MOODS.map((m) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  className={`ff-chip ${(draft.animation.soundMood ?? 'musicbox') === m.key ? 'ff-chip-active' : ''}`}
+                  style={{ fontSize: 12.5, padding: '5px 12px' }}
+                  title={m.blurb}
+                  onClick={() => patch({ animation: { ...draft.animation, soundMood: m.key } })}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
+              {SOUND_MOODS.find((m) => m.key === (draft.animation.soundMood ?? 'musicbox'))?.blurb}. Each mood has its own music loop and matching opening sounds (sparkle, pop, burst, chime) in the same key. The recipient can mute it any time.
+            </p>
+          </>
+        )}
+        {draft.animation.sound === false && (
+          <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
+            Silent gift — no opening sounds or music; the animation still plays.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -14,6 +14,8 @@ function rand(seed: number): () => number {
 
 const SPEEDS: Record<string, number> = { calm: 1.5, gentle: 1, lively: 0.65 };
 const COUNTS: Record<string, number> = { calm: 7, gentle: 11, lively: 16 };
+// 'shimmer' (elegant/cozy): many tiny golden motes, slow and twinkling
+const SHIMMER_COUNT = 18;
 
 export function Decorations({ vibe, seed = 7 }: { vibe?: VibeDef; seed?: number }): JSX.Element | null {
   const kind = vibe?.config?.decorations ?? 'none';
@@ -24,16 +26,17 @@ export function Decorations({ vibe, seed = 7 }: { vibe?: VibeDef; seed?: number 
   const items = useMemo(() => {
     if (kind === 'none') return [];
     const r = rand(seed * 977 + kind.length * 31);
-    const n = COUNTS[motion] ?? 11;
-    const speed = SPEEDS[motion] ?? 1;
+    const shimmer = kind === 'shimmer';
+    const n = shimmer ? SHIMMER_COUNT : (COUNTS[motion] ?? 11);
+    const speed = shimmer ? 1.2 : (SPEEDS[motion] ?? 1);
     return Array.from({ length: n }, (_, i) => ({
       id: i,
-      left: 4 + r() * 92,
+      left: 3 + r() * 94,
       delay: r() * 14 * speed,
-      duration: (9 + r() * 9) * speed,
-      size: 9 + r() * 12,
-      drift: (r() - 0.5) * 90,
-      color: r() > 0.5 ? accent : soft,
+      duration: (shimmer ? 12 + r() * 11 : 9 + r() * 9) * speed,
+      size: shimmer ? 5 + r() * 6 : 9 + r() * 12,
+      drift: (r() - 0.5) * (shimmer ? 50 : 90),
+      color: shimmer ? (r() > 0.35 ? accent : soft) : (r() > 0.5 ? accent : soft),
       spin: r() > 0.5 ? 1 : -1,
     }));
   }, [kind, motion, seed]);
@@ -45,7 +48,7 @@ export function Decorations({ vibe, seed = 7 }: { vibe?: VibeDef; seed?: number 
       {items.map((it) => (
         <span
           key={it.id}
-          className="ff-decoration"
+          className={`ff-decoration ff-decoration-${kind}`}
           style={{
             left: `${it.left}%`,
             width: it.size,
@@ -56,7 +59,9 @@ export function Decorations({ vibe, seed = 7 }: { vibe?: VibeDef; seed?: number 
             ['--spin' as any]: `${it.spin * 360}deg`,
           }}
         >
-          <DecorationGlyph kind={kind} color={it.color} />
+          <span className="ff-decoration-inner" style={kind === 'shimmer' ? { animationDelay: `${-(it.delay * 1.7) % 3.2}s` } : undefined}>
+            <DecorationGlyph kind={kind} color={it.color} />
+          </span>
         </span>
       ))}
     </div>
@@ -94,6 +99,14 @@ function DecorationGlyph({ kind, color }: { kind: string; color: string }): JSX.
       return (
         <svg viewBox="0 0 20 20" width="100%" height="100%">
           <rect x="6" y="3" width="8" height="14" rx="2" fill={color} opacity="0.8" transform="rotate(18 10 10)" />
+        </svg>
+      );
+    case 'shimmer':
+      return (
+        <svg viewBox="0 0 20 20" width="100%" height="100%">
+          <circle cx="10" cy="10" r="6.4" fill={color} opacity="0.16" />
+          <path d="M10 4.2 L11.1 8.9 L15.8 10 L11.1 11.1 L10 15.8 L8.9 11.1 L4.2 10 L8.9 8.9 Z" fill={color} opacity="0.88" />
+          <circle cx="10" cy="10" r="1.5" fill="#fffdf8" opacity="0.92" />
         </svg>
       );
     default:
