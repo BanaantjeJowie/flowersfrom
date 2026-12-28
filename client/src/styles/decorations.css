@@ -1,0 +1,39 @@
+/* Ambient drifting decorations */
+
+.ff-decorations {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 500;
+}
+
+.ff-decoration {
+  position: absolute;
+  top: -8%;
+  display: block;
+  animation-name: ff-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes ff-fall {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--drift, 30px), 50vh, 0) rotate(calc(var(--spin, 180deg) / 2));
+  }
+  92% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 30px) * -0.6), 108vh, 0) rotate(var(--spin, 180deg));
+    opacity: 0;
+  }
+}

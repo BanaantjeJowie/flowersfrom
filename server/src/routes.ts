@@ -91,6 +91,15 @@ api.get('/auth/me', (req, res) => {
   res.json({ authenticated: true, username: req.session.username });
 });
 
+api.get('/auth/status', async (_req, res) => {
+  try {
+    const hasAdmin = (await countAdmins()) > 0;
+    res.json({ hasAdmin });
+  } catch {
+    res.json({ hasAdmin: true });
+  }
+});
+
 api.post('/auth/password', requireAuth, async (req, res) => {
   const body = z.object({ currentPassword: z.string(), newPassword: z.string().min(10) }).safeParse(req.body);
   if (!body.success) { res.status(400).json({ error: 'invalid input' }); return; }
@@ -125,11 +134,16 @@ function bouquetSummary(row: any) {
     senderName: row.sender_name,
     backgroundKey: row.background_key,
     vibeKey: row.vibe_key,
+    wrappingStyle: row.wrapping?.style ?? 'cone',
+    wrappingColor: row.wrapping?.color ?? '#e9c9cd',
+    ribbonStyle: row.ribbon?.style ?? 'bow',
+    ribbonColor: row.ribbon?.color ?? '#c9747f',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     published: Number(row.published_count) > 0,
     activePublications: Number(row.published_count),
     flowerCount: Number(row.flower_count),
+    preview: Array.isArray(row.preview) ? row.preview : [],
   };
 }
 
@@ -146,7 +160,12 @@ api.get('/bouquets', requireAuth, async (req, res) => {
   if (status === 'draft') where += ' AND pub.cnt = 0';
   const { rows } = await query(
     `SELECT b.*, pub.cnt AS published_count,
-       (SELECT COUNT(*) FROM bouquet_flowers bf WHERE bf.bouquet_id = b.id) AS flower_count
+       (SELECT COUNT(*) FROM bouquet_flowers bf WHERE bf.bouquet_id = b.id) AS flower_count,
+       (SELECT COALESCE(json_agg(json_build_object(
+          'kind', bf.kind, 'flower', bf.flower_key, 'variant', bf.color_variant,
+          'x', bf.x, 'y', bf.y, 'scale', bf.scale, 'rotation', bf.rotation, 'zIndex', bf.z_index
+        ) ORDER BY bf.z_index), '[]'::json)
+        FROM bouquet_flowers bf WHERE bf.bouquet_id = b.id) AS preview
      FROM bouquets b
      LEFT JOIN LATERAL (
        SELECT COUNT(*) AS cnt FROM publications p WHERE p.bouquet_id = b.id AND p.revoked_at IS NULL

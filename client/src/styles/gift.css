@@ -1,0 +1,101 @@
+/* Gift experience */
+
+.ff-gift-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.ff-gift-box-stage {
+  display: grid;
+  place-items: center;
+  gap: 18px;
+  text-align: center;
+  padding: 24px;
+}
+
+.ff-gift-for {
+  font-size: clamp(22px, 3.4vw, 30px);
+  color: var(--ink);
+  margin: 0;
+}
+
+.ff-gift-hint {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+  animation: ff-hint-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes ff-hint-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.ff-gift-brand { opacity: 0.75; }
+
+.ff-gift-reveal {
+  width: min(560px, 94vw);
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  padding: 12px 0 28px;
+}
+
+.ff-gift-canvas-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.ff-gift-canvas-card {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 68vh;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lift);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  position: relative;
+  margin: 0 auto;
+}
+
+.ff-gift-message-over {
+  position: absolute;
+  inset: auto 6% 8% 6%;
+  z-index: 600;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: rgba(255, 253, 248, 0.82);
+  backdrop-filter: blur(3px);
+  border: 1px solid var(--line);
+}
+
+.ff-gift-message-below {
+  width: 100%;
+  padding: 6px 10px;
+}
+
+.ff-gift-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.ff-gift-error {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 22px;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 20% 14%, rgba(232, 167, 176, 0.18), transparent 44%),
+    var(--cream);
+}
