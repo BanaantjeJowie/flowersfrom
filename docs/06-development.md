@@ -22,6 +22,7 @@
   2. implement the SVG component in `client/src/flowers/flowers-*.tsx` (100×100 viewBox, colors from the variant)
   3. register it in `SPRITES` and `BASE_SIZE` in `client/src/flowers/index.tsx`
 - Canvas geometry: flower positions are percentages of the canvas; `BouquetCanvas` stacks background → stems (`Stems`, z 15, one curved stem per element with `stem: true`, converging at 50%,84%) → flowers (z 20+zIndex, max 220) → wrapping (z 230, top 24%, height 78% — so the paper covers the lower part of the blooms) → ribbon (z 240) → decorations. The canvas root uses `isolation: isolate` so its z-indexes never leak over modals.
+- During the gift reveal, `Stems` receives `reveal` + `revealDelay` and each `motion.g` grows its stem from the flower head (`scaleY` 0→1, `transform-box: fill-box; transform-origin: 50% 0%`) with the same stagger delay as that flower's bloom (`revealDelay + 0.35 + index * 0.13`, index in the z-sorted list).
 - Stems live on `bouquet_flowers.stem` (migration `002_stems.sql`), travel through validation (`stem` defaults to `false`), snapshots, previews, duplicate and presets; built-in presets set `stem: true` on blooms via the `fan()` helper. `typography.position` is `below` | `over` (the server zod enum must match the client type).
 - `GiftExperience` drives the recipient flow (`box → opening → reveal`) and is reused by the studio preview modal (with an opaque background layer).
 

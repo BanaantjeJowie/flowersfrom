@@ -90,7 +90,11 @@ export function BouquetCanvas({
       <BackgroundLayer config={background} />
 
       {/* stems (under the flower heads and under the wrapping) */}
-      <Stems stems={sorted.filter((f) => f.stem).map((f) => ({ x: f.x, y: f.y }))} />
+      <Stems
+        stems={sorted.flatMap((f, i) => (f.stem ? [{ x: f.x, y: f.y, index: i }] : []))}
+        reveal={reveal}
+        revealDelay={revealDelay}
+      />
 
       {/* wrapping paper (above the lower part of the flowers so they look tucked into it) */}
       <div style={{ position: 'absolute', left: '20%', width: '60%', top: '24%', height: '78%', zIndex: 230, pointerEvents: 'none' }}>
