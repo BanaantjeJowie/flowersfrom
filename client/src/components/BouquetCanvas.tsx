@@ -158,7 +158,7 @@ export function BouquetCanvas({
 
       {/* stems (under the flower heads and under the wrapping) */}
       <Stems
-        stems={sorted.flatMap((f, i) => (f.stem ? [{ x: f.x, y: f.y, index: i, flower: f.flower, kind: f.kind, colors: f.colors }] : []))}
+        stems={sorted.flatMap((f, i) => (f.stem ? [{ x: f.x, y: f.y, index: i, flower: f.flower, kind: f.kind, colors: f.colors, sizePct: spriteBase(f.flower) * f.scale * 100, rotation: f.rotation }] : []))}
         reveal={reveal}
         revealDelay={revealDelay}
       />
