@@ -1,0 +1,86 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { bouquetSchema, loginSchema, setupSchema, flowerPlacementSchema } from '../src/validation.js';
+
+const validFlower = {
+  kind: 'flower', flower: 'rose', variant: 'blush',
+  x: 50, y: 40, scale: 1, rotation: 0, zIndex: 0,
+};
+
+const validBouquet = {
+  title: 'For Sarah',
+  recipientName: 'Sarah',
+  senderName: 'Me',
+  mainMessage: 'A little bouquet, a lot of love.',
+  secondaryMessage: '',
+  signature: 'XO',
+  backgroundKey: 'cream-paper',
+  vibeKey: 'romantic',
+  wrapping: { style: 'cone', color: '#e9c9cd' },
+  ribbon: { style: 'bow', color: '#c9747f' },
+  typography: { fontFamily: 'display', fontSize: 'medium', color: '#5c4247', align: 'center', position: 'below', letterSpacing: 'normal' },
+  animation: { style: 'fade', delay: 400 },
+  flowers: [validFlower],
+};
+
+describe('bouquet schema', () => {
+  test('accepts a valid bouquet', () => {
+    const r = bouquetSchema.safeParse(validBouquet);
+    assert.ok(r.success, JSON.stringify(r.error?.issues));
+  });
+
+  test('requires a title', () => {
+    const r = bouquetSchema.safeParse({ ...validBouquet, title: '' });
+    assert.equal(r.success, false);
+  });
+
+  test('rejects non-hex colors', () => {
+    const r = bouquetSchema.safeParse({ ...validBouquet, ribbon: { style: 'bow', color: 'red' } });
+    assert.equal(r.success, false);
+    const r2 = bouquetSchema.safeParse({ ...validBouquet, typography: { ...validBouquet.typography, color: 'javascript:alert(1)' } });
+    assert.equal(r2.success, false);
+  });
+
+  test('rejects out-of-range positions and scales', () => {
+    assert.equal(flowerPlacementSchema.safeParse({ ...validFlower, x: 101 }).success, false);
+    assert.equal(flowerPlacementSchema.safeParse({ ...validFlower, x: -1 }).success, false);
+    assert.equal(flowerPlacementSchema.safeParse({ ...validFlower, scale: 0.1 }).success, false);
+    assert.equal(flowerPlacementSchema.safeParse({ ...validFlower, scale: 4 }).success, false);
+    assert.equal(flowerPlacementSchema.safeParse({ ...validFlower, rotation: 400 }).success, false);
+  });
+
+  test('rejects unknown kind / font / animation values', () => {
+    assert.equal(flowerPlacementSchema.safeParse({ ...validFlower, kind: 'tree' }).success, false);
+    const r = bouquetSchema.safeParse({ ...validBouquet, animation: { style: 'explosion', delay: 0 } });
+    assert.equal(r.success, false);
+  });
+
+  test('caps flower count and message lengths', () => {
+    const many = Array.from({ length: 81 }, () => validFlower);
+    assert.equal(bouquetSchema.safeParse({ ...validBouquet, flowers: many }).success, false);
+    assert.equal(bouquetSchema.safeParse({ ...validBouquet, mainMessage: 'x'.repeat(2001) }).success, false);
+  });
+
+  test('applies defaults for optional text fields', () => {
+    const { recipientName, senderName, mainMessage, secondaryMessage, signature, ...rest } = validBouquet;
+    const r = bouquetSchema.safeParse(rest);
+    assert.ok(r.success);
+    if (r.success) {
+      assert.equal(r.data.recipientName, '');
+      assert.equal(r.data.mainMessage, '');
+    }
+  });
+});
+
+describe('auth schemas', () => {
+  test('login requires both fields', () => {
+    assert.equal(loginSchema.safeParse({ username: 'a' }).success, false);
+    assert.ok(loginSchema.safeParse({ username: 'a', password: 'b' }).success);
+  });
+
+  test('setup enforces username charset and password length', () => {
+    assert.equal(setupSchema.safeParse({ username: 'bad user!', password: '***', setupToken: '***' }).success, false);
+    assert.equal(setupSchema.safeParse({ username: 'good_user', password: 'short', setupToken: '***' }).success, false);
+    assert.ok(setupSchema.safeParse({ username: 'good_user', password: 'a-long-enough-password', setupToken: '***' }).success);
+  });
+});

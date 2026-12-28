@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+export const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be a 6-digit hex color');
+
+export const flowerPlacementSchema = z.object({
+  kind: z.enum(['flower', 'leaf', 'filler']),
+  flower: z.string().min(1).max(40),
+  variant: z.string().max(40),
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  scale: z.number().min(0.3).max(3),
+  rotation: z.number().min(-180).max(180),
+  zIndex: z.number().int().min(0).max(200),
+});
+
+export const typographySchema = z.object({
+  fontFamily: z.enum(['display', 'body', 'hand', 'rounded']),
+  fontSize: z.enum(['small', 'medium', 'large', 'xlarge']),
+  color: hexColor,
+  align: z.enum(['left', 'center', 'right']),
+  position: z.enum(['below', 'overlay', 'top']),
+  letterSpacing: z.enum(['normal', 'wide', 'wider']),
+});
+
+export const animationSchema = z.object({
+  style: z.enum(['fade', 'typewriter', 'float', 'letters', 'slide', 'handwritten']),
+  delay: z.number().int().min(0).max(10000),
+});
+
+export const bouquetSchema = z.object({
+  title: z.string().min(1).max(120),
+  recipientName: z.string().max(80).default(''),
+  senderName: z.string().max(80).default(''),
+  mainMessage: z.string().max(2000).default(''),
+  secondaryMessage: z.string().max(500).default(''),
+  signature: z.string().max(80).default(''),
+  backgroundKey: z.string().min(1).max(40),
+  vibeKey: z.string().min(1).max(40),
+  wrapping: z.object({ style: z.enum(['none', 'cone', 'wrap', 'basket']), color: hexColor }),
+  ribbon: z.object({ style: z.enum(['none', 'bow', 'ribbon', 'twine']), color: hexColor }),
+  typography: typographySchema,
+  animation: animationSchema,
+  flowers: z.array(flowerPlacementSchema).max(80),
+});
+
+export const loginSchema = z.object({
+  username: z.string().min(1).max(60),
+  password: z.string().min(1).max(200),
+});
+
+export const setupSchema = z.object({
+  username: z.string().min(3).max(40).regex(/^[a-zA-Z0-9_.-]+$/, 'letters, numbers, _ . - only'),
+  password: z.string().min(10).max(200),
+  setupToken: z.string().min(1),
+});
+
+export const saveAsPresetSchema = z.object({
+  name: z.string().min(1).max(60),
+  description: z.string().max(300).optional(),
+});
+
+export type BouquetInput = z.infer<typeof bouquetSchema>;
+export type FlowerPlacement = z.infer<typeof flowerPlacementSchema>;
