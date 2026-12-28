@@ -151,6 +151,14 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
 
   const f = draft.flowers[selected];
   const idx = selected;
+  // rank of this element in the stack: 1 = farthest back, draft.flowers.length = front
+  const order = draft.flowers.map((_, i) => i).sort((a, b) => (draft.flowers[a].zIndex - draft.flowers[b].zIndex) || (a - b));
+  const total = draft.flowers.length;
+  const layerRank = order.indexOf(idx) + 1;
+  const setPct = (key: 'x' | 'y', raw: string) => {
+    const n = Number(raw);
+    if (Number.isFinite(n)) patchFlower(idx, { [key]: Math.round(Math.max(0, Math.min(100, n)) * 10) / 10 });
+  };
 
   return (
     <div style={{ display: 'grid', gap: 18 }}>
@@ -178,6 +186,24 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
       )}
 
       <div>
+        <span className="ff-label">Position · drag on canvas or type</span>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <label style={{ flex: 1, display: 'grid', gap: 3 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: 'var(--ink-soft)' }}>X % (left → right)</span>
+            <input className="ff-input" type="number" inputMode="decimal" min={0} max={100} step={0.5}
+              value={Math.round(f.x * 10) / 10} onChange={(e) => setPct('x', e.target.value)}
+              aria-label="Horizontal position in percent" />
+          </label>
+          <label style={{ flex: 1, display: 'grid', gap: 3 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: 'var(--ink-soft)' }}>Y % (top → bottom)</span>
+            <input className="ff-input" type="number" inputMode="decimal" min={0} max={100} step={0.5}
+              value={Math.round(f.y * 10) / 10} onChange={(e) => setPct('y', e.target.value)}
+              aria-label="Vertical position in percent" />
+          </label>
+        </div>
+      </div>
+
+      <div>
         <span className="ff-label">Stem</span>
         <button
           className={`ff-chip ${f.stem ? 'ff-chip-active' : ''}`}
@@ -203,12 +229,16 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
       </div>
 
       <div>
-        <span className="ff-label">Layer</span>
+        <span className="ff-label">Layer · {layerRank} of {total} (1 = farthest back, {total} = front)</span>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} onClick={() => moveLayer(idx, 'front')}>↑ front</button>
-          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} onClick={() => moveLayer(idx, 'up')}>up</button>
-          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} onClick={() => moveLayer(idx, 'down')}>down</button>
-          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} onClick={() => moveLayer(idx, 'back')}>back ↓</button>
+          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} title="Bring to foreground"
+            disabled={layerRank === total} onClick={() => moveLayer(idx, 'front')}>⤒ Bring to front</button>
+          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} title="Move one layer forward"
+            disabled={layerRank === total} onClick={() => moveLayer(idx, 'up')}>↑ Forward</button>
+          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} title="Move one layer back"
+            disabled={layerRank === 1} onClick={() => moveLayer(idx, 'down')}>↓ Backward</button>
+          <button className="ff-chip" style={{ fontSize: 12, padding: '4px 10px' }} title="Send behind everything"
+            disabled={layerRank === 1} onClick={() => moveLayer(idx, 'back')}>⤓ Send to back</button>
         </div>
       </div>
 

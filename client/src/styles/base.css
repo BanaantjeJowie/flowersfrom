@@ -114,6 +114,8 @@ button { font-family: inherit; }
   transition: all 0.15s ease;
 }
 .ff-chip:hover { border-color: var(--pink-deep); }
+.ff-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.ff-chip:disabled:hover { border-color: var(--line-strong); }
 .ff-chip-active {
   background: var(--pink-deep);
   border-color: var(--pink-deep);

@@ -205,23 +205,37 @@ export function StudioPage(): ReactElement {
   }, [pushHistory]);
 
   const moveLayer = useCallback((index: number, dir: 'front' | 'back' | 'up' | 'down') => {
+    const arr = draft.flowers;
+    if (!arr[index]) return;
+    // indices ordered from back to front; ties resolved by array order
+    const order = arr.map((_, i) => i).sort((a, b) => (arr[a].zIndex - arr[b].zIndex) || (a - b));
+    const pos = order.indexOf(index);
+    if ((dir === 'front' || dir === 'up') && pos === order.length - 1) return;
+    if ((dir === 'back' || dir === 'down') && pos === 0) return;
+
     pushHistory();
     setDraft((d) => {
-      const zs = d.flowers.map((f) => f.zIndex);
-      const maxZ = Math.max(...zs, 0);
-      const minZ = Math.min(...zs, 0);
-      const flowers = d.flowers.map((f, i) => {
-        if (i !== index) return f;
-        if (dir === 'front') return { ...f, zIndex: maxZ + 1 };
-        if (dir === 'back') return { ...f, zIndex: minZ - 1 };
-        if (dir === 'up') return { ...f, zIndex: f.zIndex + 1.5 };
-        return { ...f, zIndex: f.zIndex - 1.5 };
-      });
-      // normalize to integers 0..N
-      const sorted = [...flowers].sort((a, b) => a.zIndex - b.zIndex);
-      return { ...d, flowers: sorted.map((f, i) => ({ ...f, zIndex: i })) } as BouquetDraft;
+      const a = d.flowers;
+      const ord = a.map((_, i) => i).sort((x, y) => (a[x].zIndex - a[y].zIndex) || (x - y));
+      const p = ord.indexOf(index);
+      let next = ord;
+      if (dir === 'front') {
+        next = [...ord.filter((i) => i !== index), index];
+      } else if (dir === 'back') {
+        next = [index, ...ord.filter((i) => i !== index)];
+      } else if (dir === 'up' && p < ord.length - 1) {
+        next = [...ord];
+        [next[p], next[p + 1]] = [next[p + 1], next[p]];
+      } else if (dir === 'down' && p > 0) {
+        next = [...ord];
+        [next[p], next[p - 1]] = [next[p - 1], next[p]];
+      }
+      // write ranks back into the ORIGINAL array order so selection indices stay stable
+      const rank = new Array<number>(a.length);
+      next.forEach((idx, r) => { rank[idx] = r; });
+      return { ...d, flowers: a.map((f, i) => ({ ...f, zIndex: rank[i] })) };
     });
-  }, [pushHistory]);
+  }, [draft.flowers, pushHistory]);
 
   // ---- save / publish
   const save = useCallback(async (): Promise<boolean> => {
