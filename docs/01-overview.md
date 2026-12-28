@@ -26,6 +26,8 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 | Wrapping / ribbon | cone, wrap, basket / bow, ribbon, twine, or none |
 | Message | title, recipient, sender, main + secondary message, signature; 4 fonts, 4 sizes, alignment, below or over the canvas; 6 animations with delay |
 | Presets | 8 built-in (incl. Dried Meadow, Cottage Garden) + user-saved presets |
+| Gift experience | Closed box → tap → ribbon unpins, box squashes, bow lets go, lid pops with overshoot then cartwheels off, warm glow + light rays spill out, petal & sparkle burst falls under gravity → cross-fade to the bouquet card (flowers bloom in staggered, stems grow) → message animates (delay + style per bouquet). Replay button resets to the box. |
+| Sound & music | WebAudio-synthesised: ribbon slide, paper rustle, pop, whoosh, sparkle burst, chime at the message, soft looping music-box arpeggio (F major). Mute button on the gift page; per-gift switch in the studio (Text tab); pauses while the tab is hidden. |
 | Publishing | immutable snapshots; multiple links per bouquet; individual revoke |
 
 ## Accounts & invites

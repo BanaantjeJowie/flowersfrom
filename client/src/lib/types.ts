@@ -88,6 +88,8 @@ export interface TypographyConfig {
 export interface AnimationConfig {
   style: 'fade' | 'typewriter' | 'float' | 'letters' | 'slide' | 'handwritten';
   delay: number; // ms 0-10000
+  /** opening sounds + music-box loop on the gift page (undefined = on) */
+  sound?: boolean;
 }
 
 export interface BouquetDraft {

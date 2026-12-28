@@ -1,16 +1,30 @@
-// GiftExperience — the recipient's moment: closed box → tap → lid bursts →
-// bouquet blooms in → message animates. Used by the public gift page and the
-// studio preview (previewMode adds an exit button and skips nothing).
+// GiftExperience — the recipient's moment: closed box → tap → ribbon unpins,
+// lid pops, glow + petals burst → bouquet blooms in → message animates.
+// Used by the public gift page and the studio preview (previewMode adds an exit
+// button). Sounds and the music-box loop come from lib/sound (synthesised).
 
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { GiftSnapshot, VibeDef, FlowerColors } from '../lib/types';
 import { BouquetCanvas, type RenderFlower } from './BouquetCanvas';
 import { GiftBox } from './GiftBox';
 import { AnimatedMessage } from './TextAnimator';
 import { Logo } from './Logo';
+import { play, startMusic, stopMusic, setSoundEnabled, readSoundPref } from '../lib/sound';
 
 type Phase = 'box' | 'opening' | 'reveal';
+const REVEAL_AT = 1150; // ms from tap to bouquet taking over
+
+function SpeakerIcon({ muted }: { muted: boolean }): ReactElement {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9.5h3.6L12.5 5.5v13l-4.9-4H4z" fill="currentColor" fillOpacity="0.12" />
+      {muted
+        ? (<><path d="M16 9.5l4.4 5" /><path d="M20.4 9.5l-4.4 5" /></>)
+        : (<><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8" /><path d="M18.2 6.2a8.3 8.3 0 0 1 0 11.6" /></>)}
+    </svg>
+  );
+}
 
 export function GiftExperience({
   snapshot, previewMode = false, onExit,
@@ -20,10 +34,16 @@ export function GiftExperience({
   onExit?: () => void;
 }): ReactElement {
   const [phase, setPhase] = useState<Phase>('box');
+  const [opening, setOpening] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => readSoundPref());
+  const timers = useRef<number[]>([]);
   const reducedMotion = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     [],
   );
+  // the sender can switch sounds off for this gift (animation.sound === false)
+  const soundForGift = snapshot.animation?.sound !== false;
+  const audioLive = soundForGift && soundOn;
 
   const vibe: VibeDef | undefined = snapshot.vibe
     ? { key: snapshot.vibe.key, name: snapshot.vibe.name, config: snapshot.vibe.config as VibeDef['config'], sortOrder: 0 }
@@ -43,16 +63,52 @@ export function GiftExperience({
     if (reducedMotion) setPhase('reveal');
   }, [reducedMotion]);
 
+  // stop the music when leaving the gift
+  useEffect(() => () => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    stopMusic();
+  }, []);
+
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+
   const open = () => {
-    if (phase !== 'box') return;
-    setPhase('opening');
-    window.setTimeout(() => setPhase('reveal'), reducedMotion ? 60 : 1050);
+    if (phase !== 'box' || opening) return;
+    setOpening(true);
+    if (audioLive) {
+      if (reducedMotion) {
+        play('chime');
+      } else {
+        play('untie');            // 0.00 ribbon slips off the box
+        play('rustle', 0.1);      // 0.10 wrapper crinkles
+        play('pop', 0.18);        // 0.18 lid leaves
+        play('whoosh', 0.28);     // 0.28 lid flying off
+        play('burst', 0.46);      // 0.46 petal + sparkle burst
+        play('bloom', 0.95);      // 0.95 warm swell into the reveal
+        startMusic();
+        const msgAt = REVEAL_AT + (1.3 + (snapshot.animation?.delay ?? 0) / 1000) * 1000;
+        later(() => play('chime'), msgAt - 120);
+      }
+    }
+    later(() => setPhase('reveal'), reducedMotion ? 60 : REVEAL_AT);
   };
 
   const replay = () => {
     if (reducedMotion) return;
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    if (audioLive) play('rustle');
+    setOpening(false);
     setPhase('box');
-    window.setTimeout(() => {}, 50);
+  };
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+    if (next && audioLive && phase !== 'box') startMusic();
   };
 
   const blocks = useMemo(() => {
@@ -71,94 +127,111 @@ export function GiftExperience({
       animation={snapshot.animation}
       blocks={blocks}
       reducedMotion={reducedMotion}
-      startDelaySec={reducedMotion ? 0 : 1.6}
+      startDelaySec={reducedMotion ? 0 : 1.3}
     />
   );
 
   return (
     <div className="ff-gift-page" style={{ background: 'transparent' }}>
-      <AnimatePresence mode="wait">
-        {phase === 'box' && (
-          <motion.div
-            key="box"
-            className="ff-gift-box-stage"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
-            transition={{ duration: 0.5 }}
-          >
-            {snapshot.recipientName && (
-              <p className="ff-gift-for ff-font-hand">
-                a little something for {snapshot.recipientName}
+      {soundForGift && (
+        <button
+          type="button"
+          className="ff-gift-sound"
+          onClick={toggleSound}
+          aria-label={soundOn ? 'Mute sounds' : 'Turn sounds on'}
+          aria-pressed={!soundOn}
+          title={soundOn ? 'Sound on — tap to mute' : 'Sound off — tap to unmute'}
+        >
+          <SpeakerIcon muted={!soundOn} />
+        </button>
+      )}
+
+      <div className="ff-gift-stack">
+        <AnimatePresence>
+          {phase === 'box' && (
+            <motion.div
+              key="box"
+              className="ff-gift-box-stage"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, scale: 0.86, y: 14, transition: { duration: 0.45, ease: 'easeIn' } }}
+              transition={{ duration: 0.5 }}
+            >
+              {snapshot.recipientName && (
+                <motion.p
+                  className="ff-gift-for ff-font-hand"
+                  animate={{ opacity: opening ? 0 : 1, y: opening ? -8 : 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  a little something for {snapshot.recipientName}
+                </motion.p>
+              )}
+              <GiftBox
+                opening={opening && !reducedMotion}
+                boxColor={vibe?.config?.palette?.card ?? '#fffaf6'}
+                ribbonColor={snapshot.ribbon?.color ?? '#c9747f'}
+                onOpen={open}
+                reducedMotion={reducedMotion}
+              />
+              <p className={`ff-gift-hint${opening ? ' ff-gift-hint-off' : ''}`} style={{ pointerEvents: 'none' }}>
+                tap the box to open it
               </p>
-            )}
-            <GiftBox
-              opening={false}
-              boxColor={vibe?.config?.palette?.card ?? '#fffaf6'}
-              ribbonColor={snapshot.ribbon?.color ?? '#c9747f'}
-              onOpen={open}
-              reducedMotion={reducedMotion}
-            />
-            <p className="ff-gift-hint">tap the box to open it</p>
-            <div className="ff-gift-brand"><Logo size={26} compact /></div>
-          </motion.div>
-        )}
+              <motion.div
+                className="ff-gift-brand"
+                animate={{ opacity: opening ? 0 : 1 }}
+                transition={{ duration: 0.25 }}
+              >
+                <Logo size={26} compact />
+              </motion.div>
+            </motion.div>
+          )}
 
-        {phase === 'opening' && (
-          <motion.div key="opening" className="ff-gift-box-stage" exit={{ opacity: 0 }}>
-            <GiftBox
-              opening
-              boxColor={vibe?.config?.palette?.card ?? '#fffaf6'}
-              ribbonColor={snapshot.ribbon?.color ?? '#c9747f'}
-              reducedMotion={reducedMotion}
-            />
-          </motion.div>
-        )}
-
-        {phase === 'reveal' && (
-          <motion.div
-            key="reveal"
-            className="ff-gift-reveal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="ff-gift-canvas-wrap">
-              <div className="ff-gift-canvas-card">
-                <BouquetCanvas
-                  flowers={renderFlowers}
-                  background={snapshot.background.config}
-                  wrapping={snapshot.wrapping}
-                  ribbon={snapshot.ribbon}
-                  vibe={vibe}
-                  reveal={!reducedMotion}
-                  revealDelay={0.4}
-                  style={{ position: 'absolute', inset: 0, borderRadius: 'inherit' }}
-                />
+          {phase === 'reveal' && (
+            <motion.div
+              key="reveal"
+              className="ff-gift-reveal"
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.3 } }}
+              transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+            >
+              <div className="ff-gift-canvas-wrap">
+                <div className="ff-gift-canvas-card">
+                  <BouquetCanvas
+                    flowers={renderFlowers}
+                    background={snapshot.background.config}
+                    wrapping={snapshot.wrapping}
+                    ribbon={snapshot.ribbon}
+                    vibe={vibe}
+                    reveal={!reducedMotion}
+                    revealDelay={0.35}
+                    style={{ position: 'absolute', inset: 0, borderRadius: 'inherit' }}
+                  />
+                </div>
+                {snapshot.typography?.position === 'over' && (
+                  <div className="ff-gift-message-over">{messageNode}</div>
+                )}
               </div>
-              {snapshot.typography?.position === 'over' && (
-                <div className="ff-gift-message-over">{messageNode}</div>
-              )}
-            </div>
 
-            {snapshot.typography?.position !== 'over' && (
-              <div className="ff-gift-message-below">{messageNode}</div>
-            )}
+              {snapshot.typography?.position !== 'over' && (
+                <div className="ff-gift-message-below">{messageNode}</div>
+              )}
 
-            <div className="ff-gift-actions">
-              {!reducedMotion && (
-                <button className="ff-btn" onClick={replay} style={{ fontSize: 13 }}>↺ replay</button>
-              )}
-              {previewMode && onExit && (
-                <button className="ff-btn ff-btn-primary" onClick={onExit} style={{ fontSize: 13 }}>✕ close preview</button>
-              )}
-              {!previewMode && (
-                <div className="ff-gift-brand"><Logo size={24} compact /></div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <div className="ff-gift-actions">
+                {!reducedMotion && (
+                  <button className="ff-btn" onClick={replay} style={{ fontSize: 13 }}>↺ replay</button>
+                )}
+                {previewMode && onExit && (
+                  <button className="ff-btn ff-btn-primary" onClick={onExit} style={{ fontSize: 13 }}>✕ close preview</button>
+                )}
+                {!previewMode && (
+                  <div className="ff-gift-brand"><Logo size={24} compact /></div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

@@ -470,6 +470,23 @@ function TextTab({ draft, patch }: InspectorProps): ReactElement {
         <input className="ff-range" type="range" min={0} max={6000} step={100} value={draft.animation.delay}
           onChange={(e) => patch({ animation: { ...draft.animation, delay: Number(e.target.value) } })} />
       </div>
+
+      <div>
+        <span className="ff-label">Opening sounds &amp; music</span>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button type="button" className={`ff-chip ${draft.animation.sound !== false ? 'ff-chip-active' : ''}`}
+            style={{ fontSize: 12.5, padding: '5px 12px' }} onClick={() => patch({ animation: { ...draft.animation, sound: true } })}>
+            On
+          </button>
+          <button type="button" className={`ff-chip ${draft.animation.sound === false ? 'ff-chip-active' : ''}`}
+            style={{ fontSize: 12.5, padding: '5px 12px' }} onClick={() => patch({ animation: { ...draft.animation, sound: false } })}>
+            Off
+          </button>
+        </div>
+        <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
+          Paper rustle, box pop, sparkles and a soft music-box tune while the gift opens. The recipient can mute it any time.
+        </p>
+      </div>
     </div>
   );
 }

@@ -18,6 +18,12 @@
   padding: 24px;
 }
 
+.ff-gift-hint.ff-gift-hint-off {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
 .ff-gift-for {
   font-size: clamp(22px, 3.4vw, 30px);
   color: var(--ink);
@@ -102,3 +108,34 @@
     radial-gradient(ellipse at 20% 14%, rgba(232, 167, 176, 0.18), transparent 44%),
     var(--cream);
 }
+
+/* stages (box / opening / reveal) share one grid cell so they cross-fade */
+.ff-gift-stack {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+.ff-gift-stack > * { grid-area: 1 / 1; }
+
+/* mute / unmute button (top-right of the gift page) */
+.ff-gift-sound {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 50;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink-soft);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  opacity: 0.9;
+  transition: transform 0.15s ease, opacity 0.15s ease, color 0.15s ease;
+}
+.ff-gift-sound:hover { opacity: 1; color: var(--ink); transform: translateY(-1px); }
+.ff-gift-sound:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.ff-gift-sound[aria-pressed='true'] { color: var(--accent-text); }
