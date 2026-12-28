@@ -14,7 +14,7 @@ Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrang
 
 | Area | What's there |
 | --- | --- |
-| **Gift studio** | Drag-to-arrange canvas, 20 illustrated SVG sprites (14 flowers, 4 foliage, 2 fillers) with 44 colour variants, per-element scale/rotation/layer, undo/redo (Ctrl+Z / Ctrl+Shift+Z), keyboard nudge (arrows), Ctrl+S save, duplicate/remove |
+| **Gift studio** | Drag-to-arrange canvas, 20 illustrated SVG sprites (14 flowers, 4 foliage, 2 fillers) with 44 colour variants, per-element scale/rotation/layer, optional stem per element (toggle in the Element tab — stems curve into the wrapping), blooms sit tucked behind the wrapping paper/cone, undo/redo (Ctrl+Z / Ctrl+Shift+Z), keyboard nudge (arrows), Ctrl+S save, duplicate/remove |
 | **Scene** | 10 backgrounds (solid, gradient, patterns, paper grain), 9 vibes (palette, decoration type, motion intensity), 4 wrapping styles, 4 ribbon styles with colour palettes |
 | **Text** | Title, recipient, sender, main + secondary message, signature, 4 font families, 4 sizes, colour, alignment, position (below / over canvas), 6 message animations with delay |
 | **Presets** | 6 built-in curated presets + "save current bouquet as preset" (custom presets) |

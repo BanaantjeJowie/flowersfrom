@@ -10,9 +10,9 @@ export interface StemSpec {
   y: number; // 0-100 (% of canvas height)
 }
 
-// Where the stems gather — inside the wrapping paper.
+// Where the stems gather — inside the wrapping paper (above the cone tip).
 const BIND_X = 50;
-const BIND_Y = 88;
+const BIND_Y = 84;
 
 export function Stems({ stems }: { stems: StemSpec[] }): ReactElement | null {
   if (stems.length === 0) return null;

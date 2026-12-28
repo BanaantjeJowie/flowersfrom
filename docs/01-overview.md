@@ -8,18 +8,19 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 
 1. Sign in at `/login`
 2. Open the Dashboard → **+ New bouquet** (or pick an existing one)
-3. In the Bouquet Studio: add flowers from the library, drag them into place, pick colour variants
+3. In the Bouquet Studio: add flowers from the library, drag them into place, pick colour variants and toggle a stem per element
 4. Choose background, vibe, wrapping and ribbon in the **Scene** tab
 5. Write the message and choose typography + animation in the **Text** tab
 6. Try **▷ Preview** to experience the gift exactly as the recipient will
-7. Save, then press **Publish** — a new unguessable link appears
-8. Send the link; the recipient opens `/gift/<token>` and taps the box
+7. Flowers are drawn behind the wrapping cone/basket so the bouquet reads as sitting *in* it; the ribbon ties the mouth
+8. Save, then press **Publish** — a new unguessable link appears
+9. Send the link; the recipient opens `/gift/<token>` and taps the box
 
 ## What ships
 
 | Piece | Details |
 | --- | --- |
-| Flower library | 20 hand-illustrated SVG sprites: 14 flowers, 4 foliage, 2 fillers; 44 colour variants in total |
+| Flower library | 20 hand-illustrated SVG sprites: 14 flowers, 4 foliage, 2 fillers; 44 colour variants in total; per-element **stem** toggle (Element tab) |
 | Backgrounds | 10 (solids, gradients, petal/leaf patterns, paper grain) |
 | Vibes | 9 — palette, decoration style (hearts, petals, sparkles, leaves, confetti) and motion intensity |
 | Wrapping / ribbon | cone, wrap, basket / bow, ribbon, twine, or none |
