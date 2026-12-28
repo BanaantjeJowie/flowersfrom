@@ -31,16 +31,37 @@ docker exec flowersfrom-db pg_dump -U flowersfrom flowersfrom | gzip > ~/flowers
 gunzip -c ~/flowersfrom-backup-YYYY-MM-DD.sql.gz | docker exec -i flowersfrom-db psql -U flowersfrom -d flowersfrom
 ```
 
-What is in the DB: admin account, catalog tables (re-seeded on boot from `catalog.ts`), bouquets with flower rows, presets, **published snapshots** and sessions. Restoring the dump restores all gift links.
+What is in the DB: accounts (`admin_users`) + invites, catalog tables (re-seeded on boot from `catalog.ts`), bouquets with flower rows, presets, **published snapshots** and sessions. Restoring the dump restores all gift links.
 
-## Admin account
+## Accounts & invites
 
-- First run: created once via the login page's setup form using `ADMIN_SETUP_TOKEN` from `.env`, or by `scripts/smoke-test.py`. The setup endpoint refuses when an admin already exists.
-- Stored credentials: `~/flowersfrom/ADMIN_LOGIN.txt` (600). Change the password with `POST /api/auth/password` (authenticated) or reset it from the host:
+- Roles: **owner** (the first account, created with `ADMIN_SETUP_TOKEN` from the login page's setup form or by `scripts/smoke-test.py`) and **member** (invited). The setup endpoint refuses once any account exists.
+- People manage themselves on `/account`: change **username** and/or **password** (current password required). The owner additionally sees **Team** (remove a member — their sessions are dropped at once) and **Invite someone** (create a single-use link `/register?invite=<token>`, 1–30 days, copy/revoke; the list shows pending / accepted / revoked / expired).
+- `~/flowersfrom/ADMIN_LOGIN.txt` (600) is written once at first setup and is a **snapshot**: after a rename or password change through the UI it goes stale (the file contains a note explaining the reset). Refresh it by editing the file with the new details.
+- Reset or create any account from the host (creates the account if missing, otherwise resets its password; the role argument defaults to `owner`):
 
 ```bash
-docker compose exec api node dist/scripts/create-admin.js admin 'new-long-password'
+docker compose exec api node dist/scripts/create-admin.js <username> '<new-long-password>' [owner|member]
 ```
+
+- Inspect accounts / invites (no password hashes shown):
+
+```bash
+docker exec flowersfrom-db psql -U flowersfrom -d flowersfrom \
+  -c "SELECT id, username, role, is_active, created_at::date FROM admin_users ORDER BY id;" \
+  -c "SELECT note, role, expires_at::date, accepted_at IS NOT NULL AS used, revoked_at IS NOT NULL AS revoked FROM invites ORDER BY created_at DESC LIMIT 20;"
+```
+
+- Invites are stored as plain base64url tokens (single-use, expiring, revocable); there is no email delivery — copy the link from the Account page.
+- `scripts/smoke-test.py` logs in with the credentials in `ADMIN_LOGIN.txt`, so it only passes while that file matches the current account (see Troubleshooting).
+
+## Publishing the docs to BookStack
+
+```bash
+cd ~/flowersfrom && set -a && . ~/travel-hub/.env && set +a && python3 scripts/publish-bookstack.py
+```
+
+Publishes `README.md` + `docs/01…06` into the BookStack book **Flowersfrom** (id 109, shelf *Projecten*); re-running updates the existing pages in place.
 
 ## Health & monitoring
 
@@ -64,4 +85,9 @@ docker compose exec api node dist/scripts/create-admin.js admin 'new-long-passwo
 | Login fails instantly with 429 | rate limiter (10 attempts / 15 min); wait or restart api |
 | Migrations not applying | `docker compose logs api \| grep migration`; confirm `server/migrations/*.sql` was included in the deploy tarball |
 | Gift link 404 although published | the link was revoked, or the token was mistyped; publish again for a fresh link |
+| Login returns 401 with the credentials in `ADMIN_LOGIN.txt` | the username/password was changed via the Account page — the file is a setup-time snapshot; reset with `create-admin` (above) and update the file |
+| `smoke-test.py` stops at "POST /api/auth/login -> 401" | same cause as above — make `ADMIN_LOGIN.txt` match the current account |
+| Gift page looks like an older build | the browser served a cached bundle — hard-refresh (Ctrl/Cmd+Shift+R); `index.html` is revalidated, `/assets/*` is content-hashed |
+| No sound on the gift page | audio needs a user gesture (the tap unlocks it); the mute preference is in `localStorage['ff-sound']` (speaker button top-right); the sender may have switched the gift's sound off (studio → Text → *Opening sounds & music*) |
+| Music never starts | it begins with the reveal (~1.15 s after the tap), not on the tap; the recipient's chunk of the browser must allow autoplay after a gesture (all normal browsers do) |
 | Fonts look different/offline | Google Fonts CDN unreachable → system serif/sans fallback (cosmetic only) |

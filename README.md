@@ -19,9 +19,9 @@ Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrang
 | **Text** | Title, recipient, sender, main + secondary message, signature, 4 font families, 4 sizes, colour, alignment, position (below / over canvas), 6 message animations with delay |
 | **Presets** | 8 built-in curated presets (incl. *Dried Meadow* and *Cottage Garden*) + "save current bouquet as preset" (custom presets) |
 | **Publishing** | Each publish creates an immutable snapshot + a 256-bit unguessable token → `/gift/<token>`. Re-publishing makes a new link; links can be revoked individually; the bouquet keeps evolving without changing sent gifts |
-| **Gift experience** | Illustrated closed gift box (tap to open), lid-burst animation with sparkles, staggered bloom-in of the bouquet, animated message typography, drifting vibe decorations, replay button, `prefers-reduced-motion` support, mobile-first layout |
+| **Gift experience** | Illustrated closed gift box (tap to open): a gold **tap sparkle** (ring pulse + twinkles at the bow) → bow lets go, body ribbon lifts, box squashes & springs back → lid pops with overshoot, hangs, then cartwheels off → warm glow + tapered light beams spill above the rim → a **twinkling sparkle fountain** (4-point stars, `+` crosses, dots; 30 twinkles) rises and drifts down → cross-fade to the bouquet card with a staggered bloom-in (stems grow into the wrapping) → animated message typography, drifting vibe decorations, replay button, `prefers-reduced-motion` support, mobile-first layout |
 | **Accounts** | Invite-only multi-user: the first account is the **owner** (bootstrapped with the one-time `ADMIN_SETUP_TOKEN`); the owner creates single-use **invite links** (`/register?invite=<token>`, 1–30 day expiry, revocable) and members join with their own username + password. Everyone can change their own username/password on `/account`. Owner-only: team list, remove member (signed out immediately), invite management. scrypt hashing, Postgres sessions, login rate limiting (10 / 15 min) |
-| **Sound & music** | Synthesised in the browser with WebAudio (no audio files): ribbon slide, paper rustle, box pop, whoosh, petal-burst sparkles, a soft F-major chime when the message lands, plus a gentle looping music-box arpeggio. Starts on the first tap (autoplay rules), mute button top-right on the gift page (remembered in `localStorage['ff-sound']`), pauses when the tab is hidden. Senders can switch a gift's sound off in the studio → **Text** tab → *Opening sounds & music* (`animation.sound`, undefined = on, so older snapshots stay on). |
+| **Sound & music** | Synthesised in the browser with WebAudio (no audio files, everything tonal in **F major** so effects and music agree): tap sparkle ping → ribbon slide → paper rustle → box pop → whoosh → sparkle-bell cascade (F-major-pentatonic highs), an F pad swell + **music-box loop (I–vi–IV–V in F) that starts with the reveal** (not on the tap), and an F5–A5–C6–F6 chime when the message lands. Mute button top-right on the gift page (remembered in `localStorage['ff-sound']`), music pauses when the tab is hidden. Senders can switch a gift's sound off in the studio → **Text** tab → *Opening sounds & music* (`animation.sound`, undefined = on, so older snapshots stay on). |
 | **Editing** | Drag to move · **right-drag** or the **↻ knob** to rotate (knob works on touch) · **scroll wheel** to resize · arrow keys nudge · `[` `]` rotate · `+` `−` scale · undo/redo (gestures merge into one step) · rotate reset · layer order with rank · optional stem per element · presets |
 
 ---
@@ -34,7 +34,7 @@ flowersfrom/
 ├── .env.example              # full environment contract
 ├── server/                   # Express + TypeScript API
 │   ├── Dockerfile            # multi-stage node:22-alpine, non-root runtime
-│   ├── migrations/001_init.sql
+│   ├── migrations/          # 001_init.sql, 002_stems.sql, 003_accounts_invites.sql
 │   ├── src/
 │   │   ├── index.ts          # app assembly, sessions, security headers, migrations on boot
 │   │   ├── routes.ts         # /api/* endpoints
@@ -50,12 +50,13 @@ flowersfrom/
 │   ├── nginx.conf            # static + /api reverse proxy + SPA fallback
 │   └── src/
 │       ├── flowers/          # 37 hand-drawn SVG sprite components (core, bloom, foliage, extra)
-│       ├── components/       # BouquetCanvas, GiftBox, GiftExperience, TextAnimator, …
-│       ├── pages/            # Login, Dashboard, Studio, Gift
+│       ├── lib/              # api.ts, types.ts, sound.ts (WebAudio kit), theme.ts (light/dark)
+│       ├── components/       # BouquetCanvas, GiftBox, GiftExperience, TextAnimator, Stems, ThemeToggle, …
+│       ├── pages/            # Login, Register, Dashboard, Studio, Account, Gift
 │       ├── studio/           # library + inspector panels
 │       └── styles/           # design tokens + custom CSS identity
 ├── docs/                     # longer-form documentation (also published to BookStack)
-└── scripts/smoke-test.py     # end-to-end deployment smoke test
+└── scripts/                  # smoke-test.py (end-to-end check), publish-bookstack.py (docs → BookStack)
 ```
 
 ---
@@ -78,7 +79,7 @@ flowersfrom/
 
 **Data model** — compositions are stored as *normalised flower rows* (`bouquet_flowers`) + structured style columns on `bouquets` (wrapping/ribbon/typography/animation JSONB), never HTML blobs. Catalog tables (`flower_types`, `backgrounds`, `vibes`, `presets`) are seeded from `server/src/catalog.ts` at boot. Publishing copies a fully self-contained JSON snapshot into `publications` (`snapshot` JSONB with resolved colours) — the recipient route only ever reads that snapshot, so later edits cannot alter sent gifts.
 
-**Auth** — `admin_users` holds `scrypt:<salt>:<hash>`; sessions live in Postgres (`sessions` table, created on boot), cookie `ffsid` (httpOnly, sameSite=lax, 30-day rolling, `Secure` when `COOKIE_SECURE=true`). The JSON body limit is 512 KB; a bad payload is rejected by zod before touching the DB.
+**Auth** — `admin_users` holds `scrypt:<salt>:<hash>`; sessions live in Postgres (`sessions` table, created on boot), cookie `ffsid` (httpOnly, sameSite=lax, 30-day rolling; `COOKIE_SECURE=auto` adds the `Secure` flag whenever the request came in over HTTPS — Cloudflare Tunnel — and keeps plain-HTTP LAN logins working). The JSON body limit is 512 KB; a bad payload is rejected by zod before touching the DB.
 
 ---
 
@@ -92,7 +93,7 @@ cd server
 cp ../.env.example ../.env         # fill in values (see table below)
 npm install
 npm run dev                         # tsx watch on :4000 (runs migrations + seeds catalog on boot)
-npm test                            # node:test unit tests (15 tests)
+npm test                            # node:test unit tests (19 tests)
 
 # 2. Client (separate terminal)
 cd client
@@ -160,7 +161,27 @@ Re-tar the project, scp to the host, extract over `~/flowersfrom`, run `docker c
 
 ## Known limitations
 
-- `PUBLIC_BASE_URL` is baked into share links at publish time — changing the public URL/hostname only affects *new* publications.
+- **Bouquets are shared** across the team (every signed-in account sees and edits all bouquets); there is no per-user ownership or per-bouquet permission model.
+- **Invite-only accounts:** no self-service signup and no email delivery — the owner copies the invite link manually. There is no self-service "forgot password"; the owner resets a locked-out member with `docker compose exec api node dist/scripts/create-admin.js <username> <new-password>` (or on the Account page when the password is still known).
+- `~/flowersfrom/ADMIN_LOGIN.txt` on the host is a **snapshot** written at first setup: if the username/password is changed via the Account page the file goes stale (a note inside the file explains how to reset).
+- **Sound is synthesised in the browser** (WebAudio) — works offline with no assets, but there are no music/audio uploads or per-gift tracks.
+- **The gift page always renders in the light palette** (by design — the bouquet snapshot carries its own colours and message ink); the studio chrome, dashboard and account pages follow the light/dark theme.
 - Google Fonts is loaded from the public CDN (`fonts.googleapis.com`); offline deployments fall back to system serif/sans stacks.
-- Single admin account; no user management UI (password reset via `node dist/scripts/create-admin.js <user> <pass>` inside the api container).
-- No email sending; gift links are copied/shared manually.
+- No file/photo uploads anywhere: the library is the 37 built-in SVG sprites.
+- English-only interface; no publish scheduling, no open/view receipts.
+- Rate limits are in-memory per API process (fine for a single API container).
+
+## Documentation
+
+- `docs/01-overview.md` — workflow, feature inventory, accounts, gestures, themes, handover checklist
+- `docs/02-architecture.md` — stack, data model, API surface, client structure, rendering approach
+- `docs/03-installation.md` — first-time setup, deploy procedure, local dev, ports, Cloudflare Tunnel
+- `docs/04-operations.md` — containers, backups, accounts, health checks, gift links, troubleshooting
+- `docs/05-security.md` — auth, sessions, invites, validation, output safety, exposure
+- `docs/06-development.md` — code map, conventions and gotchas (SVG animation pitfalls, sound kit, theming…)
+
+The same pages live in BookStack (book **Flowersfrom**, shelf *Projecten*). Republish after editing docs on the host:
+
+```bash
+ssh <user>@<host> 'cd ~/flowersfrom && set -a && . ~/travel-hub/.env && set +a && python3 scripts/publish-bookstack.py'
+```

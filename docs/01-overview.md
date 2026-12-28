@@ -8,7 +8,7 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 
 1. Sign in at `/login`
 2. Open the Dashboard → **+ New bouquet** (or pick an existing one)
-3. In the Bouquet Studio: add flowers from the library, drag them into place, pick colour variants and toggle a stem per element
+3. In the Bouquet Studio: add flowers from the library, drag them into place, right-drag (or use the ↻ knob) to rotate, scroll to resize, pick colour variants, layer order and toggle a stem per element
 4. Choose background, vibe, wrapping and ribbon in the **Scene** tab
 5. Write the message and choose typography + animation in the **Text** tab
 6. Try **▷ Preview** to experience the gift exactly as the recipient will
@@ -26,8 +26,8 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 | Wrapping / ribbon | cone, wrap, basket / bow, ribbon, twine, or none |
 | Message | title, recipient, sender, main + secondary message, signature; 4 fonts, 4 sizes, alignment, below or over the canvas; 6 animations with delay |
 | Presets | 8 built-in (incl. Dried Meadow, Cottage Garden) + user-saved presets |
-| Gift experience | Closed box → tap → ribbon unpins, box squashes, bow lets go, lid pops with overshoot then cartwheels off, warm glow + light rays spill out, petal & sparkle burst falls under gravity → cross-fade to the bouquet card (flowers bloom in staggered, stems grow) → message animates (delay + style per bouquet). Replay button resets to the box. |
-| Sound & music | WebAudio-synthesised: ribbon slide, paper rustle, pop, whoosh, sparkle burst, chime at the message, soft looping music-box arpeggio (F major). Mute button on the gift page; per-gift switch in the studio (Text tab); pauses while the tab is hidden. |
+| Gift experience | Closed box → tap: gold tap sparkle (ring pulse + twinkles at the bow) → bow lets go, body ribbon lifts, box squashes & springs back → lid pops with overshoot, hangs, then cartwheels off → warm glow + tapered light beams spill above the rim → twinkling sparkle fountain (30 twinkles: 4-point stars, `+` crosses, dots) rises and drifts down → cross-fade to the bouquet card (flowers bloom in staggered, stems grow into the wrapping) → message animates (delay + style per bouquet). Replay button resets to the box. |
+| Sound & music | WebAudio-synthesised, no audio files, all tonal parts in **F major**: tap sparkle ping (C7–D7–F7), ribbon slide, paper rustle, box pop, whoosh, sparkle-bell cascade (F-major-pentatonic highs), F pad swell + music-box loop (I–vi–IV–V in F) that begins **when the bouquet appears** (not on the tap), chime F5–A5–C6–F6 at the message. Mute button on the gift page (`localStorage['ff-sound']`); per-gift switch in the studio (Text tab, `animation.sound`); pauses while the tab is hidden. |
 | Publishing | immutable snapshots; multiple links per bouquet; individual revoke |
 
 ## Accounts & invites
@@ -47,6 +47,21 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 ## Themes
 
 Light and dark themes share one token set. Toggle with the ☾ / ☀ button (dashboard, studio, account, login). Your choice is remembered per browser; without a choice the system dark-mode preference is used. The recipient gift page always renders in its light palette so bouquets look exactly as designed.
+
+## Handover checklist
+
+| # | Item | Where |
+| --- | --- | --- |
+| 1 | Architecture | `docs/02-architecture.md` (stack, data model, API, client map, rendering) |
+| 2 | Workspace path | dev checkout `~/projects/flowersfrom` (Hermes host); prod copy `~/flowersfrom` on bananafin |
+| 3 | Git repository | local git repo, branch `main`, no remote configured |
+| 4 | Production host | `bananafin` (192.168.0.115) — tarball deploy (not a git checkout) |
+| 5 | Containers | `flowersfrom-db` (postgres:16-alpine, volume `flowersfrom_db`), `flowersfrom-api` (Node 22, :4000 internal), `flowersfrom-web` (nginx, :3300 host) |
+| 6 | Access URL | https://flowersfrom.banaantjejowie.com (Cloudflare Tunnel) · LAN http://192.168.0.115:3300 |
+| 7 | Database / persistent storage | Postgres volume `flowersfrom_db`; `.env` and `ADMIN_LOGIN.txt` live only on the host in `~/flowersfrom` (chmod 600); backup with `pg_dump` (Operations) |
+| 8 | Documentation | `docs/01…06` in the repo, published to BookStack book **Flowersfrom** (id 109, shelf *Projecten*) via `scripts/publish-bookstack.py` |
+| 9 | Cloudflare | Tunnel is owner-managed: public hostname `flowersfrom.banaantjejowie.com` → HTTP → `http://192.168.0.115:3300`; no other Cloudflare config required. App env `PUBLIC_BASE_URL=https://flowersfrom.banaantjejowie.com`, `COOKIE_SECURE=auto`. |
+| 10 | Remaining limitations | README → *Known limitations* (shared bouquets, invite-only with manual links, synthesised sound only, light-only gift page, Google Fonts CDN, English-only, in-memory rate limits) |
 
 ## Status
 

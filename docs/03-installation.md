@@ -47,7 +47,7 @@ cd server && npm install && npm run dev      # tsx watch on :4000
 cd client && npm install && npm run dev      # vite on :5173, proxies /api to :4000
 
 # Tests
-cd server && npm test                         # 15 unit tests (node:test + tsx)
+cd server && npm test                         # 19 unit tests (node:test + tsx)
 cd client && npm run build                    # tsc -b && vite build
 ```
 
