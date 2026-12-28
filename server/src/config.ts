@@ -5,8 +5,11 @@ const schema = z.object({
   PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().min(3),
   SESSION_SECRET: z.string().min(16),
-  COOKIE_SECURE: z.enum(['true', 'false']).default('false'),
-  PUBLIC_BASE_URL: z.string().url().default('http://localhost:3300'),
+  // 'auto' → the session cookie gets the Secure flag whenever the request arrived
+  // over HTTPS (X-Forwarded-Proto from nginx / Cloudflare Tunnel), and stays usable
+  // on plain-HTTP LAN access.
+  COOKIE_SECURE: z.enum(['true', 'false', 'auto']).default('auto'),
+  PUBLIC_BASE_URL: z.string().url().default('https://flowersfrom.banaantjejowie.com'),
   ADMIN_SETUP_TOKEN: z.string().optional(),
 });
 
@@ -21,5 +24,5 @@ if (!parsed.success) {
 
 export const config = {
   ...parsed.data,
-  cookieSecure: parsed.data.COOKIE_SECURE === 'true',
+  cookieSecure: (parsed.data.COOKIE_SECURE === 'true' ? true : parsed.data.COOKIE_SECURE === 'false' ? false : 'auto') as boolean | 'auto',
 };
