@@ -37,10 +37,21 @@ export interface StemSpec {
   rotation: number; // degrees
 }
 
-// Where the stems gather — inside the wrapping paper (above the cone tip).
-const BIND_X = 50;
-const BIND_Y = 84;
+// Where the stems gather: at the wrapping's mouth (so they disappear into the
+// opening and never appear beside/below the paper), or at the tie point of an
+// unwrapped hand-tied bunch. The wrapping layer in BouquetCanvas maps its
+// 0..100 box to left 20% / width 60% / top 24% / height 78% of the canvas:
+//   cone  mouth y_wrap 30  → 24 + 0.78*30 = 47.4   (bind a touch inside: 47.8)
+//   wrap  top edge bulge (20,36) Q (50,26) (80,36) → centre 48.2 (bind 49.4)
+//   basket rim y_wrap 44  → 58.3 (bind 58.8)
+//   none  → the twine tie at (50, 84)
 const CANVAS_ASPECT = 0.8; // W/H of the 4:5 canvas
+export const STEM_BINDS: Record<string, { x: number; y: number }> = {
+  cone: { x: 50, y: 47.8 },
+  wrap: { x: 50, y: 49.4 },
+  basket: { x: 50, y: 58.8 },
+  none: { x: 50, y: 84 },
+};
 
 // Sprites that draw their own stem: [attach y, stroke width, colour in the 100-box].
 // `color` omitted → the variant's `center` colour (the colour the sprite strokes its stem with).
@@ -83,13 +94,15 @@ export function stemProfile(flower: string, kind: string, colors: FlowerColors):
 }
 
 export function Stems({
-  stems, reveal = false, revealDelay = 0,
+  stems, reveal = false, revealDelay = 0, wrapping = 'cone',
 }: {
   stems: StemSpec[];
   reveal?: boolean;
   revealDelay?: number;
+  wrapping?: string;
 }): ReactElement | null {
   if (stems.length === 0) return null;
+  const bind = STEM_BINDS[wrapping] ?? STEM_BINDS.cone;
   return (
     <svg
       viewBox="0 0 100 100"
@@ -106,26 +119,47 @@ export function Stems({
         const bx = s.x - Math.sin(rad) * offBox;
         const by = s.y + Math.cos(rad) * offBox * CANVAS_ASPECT;
 
-        // the sprite stem leaves its base along the element's local "down" axis
-        const tx0 = Math.sin(rad);
+        // the sprite stem leaves its base along the element's local "down" axis:
+        // CSS rotate(+θ) maps (0,1) → (−sin θ, cos θ); height% = 0.8 × box units
+        const tx0 = -Math.sin(rad);
         const ty0 = Math.cos(rad) * CANVAS_ASPECT;
         const tl = Math.hypot(tx0, ty0) || 1;
         const tx = tx0 / tl;
         const ty = ty0 / tl;
 
-        const dx = BIND_X - bx;
-        const dy = BIND_Y - by;
+        const dx = bind.x - bx;
+        const dy = bind.y - by;
         const dist = Math.hypot(dx, dy);
-        if (dist < 1.5 || dy < -2) {
-          // base already at/under the binding point — nothing sensible to draw
-          return null;
+        if (dist < 1.5) return null;
+
+        let p1x: number; let p1y: number; let p2x: number; let p2y: number;
+        if (dy > 0) {
+          // base above the mouth: leave along the stem tangent, sweep in to the
+          // bind point. Every control point stays at/above the bind line (convex
+          // hull), so the curve can never dip below the mouth and show beside or
+          // below the wrapping.
+          let tlen = dist * 0.5;
+          if (ty > 0.01) tlen = Math.min(tlen, ((bind.y - by) / ty) * 0.85);
+          tlen = Math.max(tlen, 0.4);
+          p1x = bx + tx * tlen;
+          p1y = Math.min(bind.y, by + ty * tlen);
+          p2x = bind.x + (bx - bind.x) * 0.3;
+          p2y = Math.min(bind.y - Math.abs(dx) * 0.05, bind.y - dist * 0.22);
+        } else {
+          // base at/below the mouth line: either the element is tucked inside the
+          // paper (x within the mouth span → the whole stem is hidden behind the
+          // wrap) or it leans out beside the wrapping — then its stem rises from
+          // the base and slips behind the paper's side/rim. It never runs down
+          // along or below the wrapping.
+          const k = Math.min(3.5, dist * 0.3);
+          p1x = bx + tx * k;
+          p1y = by + ty * k;
+          p2x = bind.x + (bx - bind.x) * 0.55;
+          p2y = bind.y - Math.min(2.5, dist * 0.12);
+          // skip stems that would be fully behind the paper anyway
+          if (Math.abs(bx - bind.x) < 12) return null;
         }
-        // cubic: leave the base on the stem tangent, sweep in to the binding point
-        const p1x = bx + tx * dist * 0.5;
-        const p1y = by + ty * dist * 0.5;
-        const p2x = BIND_X + (bx - BIND_X) * 0.3;
-        const p2y = BIND_Y - dist * 0.22;
-        const d = `M ${bx.toFixed(2)} ${by.toFixed(2)} C ${p1x.toFixed(2)} ${p1y.toFixed(2)}, ${p2x.toFixed(2)} ${p2y.toFixed(2)}, ${BIND_X} ${BIND_Y}`;
+        const d = `M ${bx.toFixed(2)} ${by.toFixed(2)} C ${p1x.toFixed(2)} ${p1y.toFixed(2)}, ${p2x.toFixed(2)} ${p2y.toFixed(2)}, ${bind.x} ${bind.y}`;
 
         // stroke width in the same units as the sprite's own stem (box units → % of canvas width)
         const width = Math.max(0.35, (prof.widthUnits / 100) * s.sizePct);

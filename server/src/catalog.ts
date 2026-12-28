@@ -606,9 +606,9 @@ export const PRESETS: PresetDef[] = [
       ['flower', 'iris', 'violet', 36, 30, 0.9, -12],
       ['flower', 'anemone', 'blue', 64, 30, 0.85, 10],
       ['flower', 'rose', 'mauve', 50, 42, 0.9, 0],
-      ['filler', 'statice', 'blue', 42, 47, 0.78, -4],
-      ['filler', 'statice', 'blue', 58, 47, 0.78, 4],
-      ['filler', 'thistle', 'purple', 72, 44, 0.75, 16],
+      ['filler', 'statice', 'blue', 41, 44, 0.78, -4],
+      ['filler', 'statice', 'blue', 59, 44, 0.78, 4],
+      ['filler', 'thistle', 'purple', 71, 41, 0.75, 16],
     ]),
   }),
   P('Market Basket', 'Sunflower, gerbera, daisies and wheat in a wicker basket.', {
