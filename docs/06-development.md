@@ -28,6 +28,10 @@
 
 ## Conventions & gotchas
 
+- **Mobile studio (≤980px):** fixed-height shell (`100dvh`): compact toolbar → horizontally scrolling library strip → 4:5 canvas sized with container-query units (`100cqw` / `100cqh`) → inspector as an in-flow bottom sheet. The sheet is collapsed to a handle + tab bar (`ff-sheet-closed`); selecting a flower or tapping a tab sets `sheetOpen`, which adds `ff-editing` to the root (hides the library strip so the canvas keeps room) and expands the sheet to ≤48dvh. Handle/tabs are sticky inside the sheet. Screens ≤700px tall fall back to normal page scroll (`@media (max-width: 980px) and (max-height: 700px)`).
+- **Canvas touch behaviour:** only the flower elements set `touch-action: none` (so dragging works). Never put `touch-action: none` on the canvas root — it turns the whole canvas into a scroll dead-zone. Drag coordinates are recomputed from `getBoundingClientRect()` on every move, so the canvas may resize while editing (e.g. the sheet opening) without breaking a drag.
+- **Per-character message animations (`letters`, `handwritten`)** render each character as an inline-block; inline-blocks create line-break opportunities between them, which split words mid-word on narrow screens. `PerCharText` groups characters into nowrap word units (split on spaces, lines on `\n`). `slide`/`float` use `display: block` (not inline-block) for the same reason.
+- **Gift card aspect:** `.ff-gift-canvas-card` is `width: min(100%, 560px, 48vh)` with `aspect-ratio: 4/5` — keep it 4:5 at every size (a `max-height` clamp squashes the proportions the studio previewed).
 - `prefers-reduced-motion`: the gift experience skips the ceremony and the global CSS rule collapses animations.
 - The studio's preview builds a `GiftSnapshot` from the in-memory draft — no save needed to preview.
 - Undo/redo only tracks bouquet flower edits (not text/scene fields); drag moves are merged into one undo step within 700 ms.

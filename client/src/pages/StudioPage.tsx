@@ -46,6 +46,7 @@ export function StudioPage(): ReactElement {
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false); // mobile bottom-sheet inspector
   const [tab, setTab] = useState<InspectorTab>('element');
   const [previewOpen, setPreviewOpen] = useState(false);
   const [publishInfo, setPublishInfo] = useState<{ url: string; token: string } | null>(null);
@@ -145,6 +146,11 @@ export function StudioPage(): ReactElement {
     lastPush.current = null;
   }, [draft.flowers]);
 
+  const handleSelect = useCallback((id: number | null) => {
+    setSelected(id);
+    if (id !== null) setSheetOpen(true);
+  }, []);
+
   // ---- mutations
   const patch = useCallback((p: Partial<BouquetDraft>) => {
     setDraft((d) => ({ ...d, ...p }));
@@ -169,6 +175,7 @@ export function StudioPage(): ReactElement {
     });
     setSelected(draft.flowers.length);
     setTab('element');
+    setSheetOpen(true);
   }, [pushHistory, draft.flowers.length]);
 
   const patchFlower = useCallback((index: number, p: Partial<BouquetDraft['flowers'][number]>) => {
@@ -388,12 +395,12 @@ export function StudioPage(): ReactElement {
   }
 
   return (
-    <div className="ff-studio">
+    <div className={`ff-studio ${sheetOpen ? 'ff-editing' : ''}`}>
       {/* toolbar */}
       <header className="ff-studio-toolbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
           <button className="ff-btn ff-btn-ghost" onClick={() => navigate('/')} aria-label="Back to dashboard" style={{ padding: '6px 10px' }}>←</button>
-          <Logo size={30} compact />
+          <span className="ff-tb-logo"><Logo size={30} compact /></span>
           <input
             className="ff-studio-title"
             value={draft.title}
@@ -440,7 +447,7 @@ export function StudioPage(): ReactElement {
               vibe={vibe}
               interactive
               selectedId={selected}
-              onSelect={setSelected}
+              onSelect={handleSelect}
               onMove={moveFlower}
               style={{ position: 'absolute', inset: 0 }}
             />
@@ -467,6 +474,8 @@ export function StudioPage(): ReactElement {
           saveAsPreset={saveAsPreset}
           deletePreset={deletePreset}
           canSavePreset={Number.isInteger(bouquetId) && bouquetId > 0}
+          sheetOpen={sheetOpen}
+          onToggleSheet={() => setSheetOpen((v) => !v)}
         />
       </div>
 

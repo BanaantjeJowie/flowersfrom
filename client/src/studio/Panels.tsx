@@ -98,15 +98,27 @@ export interface InspectorProps {
   saveAsPreset: (name: string, description: string) => void;
   deletePreset: (id: number) => void;
   canSavePreset: boolean;
+  /** mobile bottom-sheet state (ignored on desktop) */
+  sheetOpen: boolean;
+  onToggleSheet: () => void;
 }
 
 export function Inspector(props: InspectorProps): ReactElement {
-  const { draft, catalog, selected, tab, setTab } = props;
+  const { draft, catalog, selected, tab, setTab, sheetOpen, onToggleSheet } = props;
   const flower = selected !== null ? draft.flowers[selected] : null;
   const flowerType = flower ? catalog.flowers.find((f) => f.key === flower.flower) : null;
 
   return (
-    <aside className="ff-studio-panel ff-studio-inspector" aria-label="Inspector">
+    <aside className={`ff-studio-panel ff-studio-inspector ${sheetOpen ? '' : 'ff-sheet-closed'}`} aria-label="Inspector">
+      <button
+        type="button"
+        className="ff-sheet-handle"
+        onClick={onToggleSheet}
+        aria-expanded={sheetOpen}
+        aria-label={sheetOpen ? 'Collapse editor panel' : 'Expand editor panel'}
+      >
+        <span className="ff-sheet-pill" />
+      </button>
       <div role="tablist" className="ff-inspector-tabs">
         {TABS.map((t) => (
           <button
@@ -115,7 +127,7 @@ export function Inspector(props: InspectorProps): ReactElement {
             aria-selected={tab === t.key}
             className={`ff-chip ${tab === t.key ? 'ff-chip-active' : ''}`}
             style={{ padding: '5px 12px', fontSize: 12.5 }}
-            onClick={() => setTab(t.key)}
+            onClick={() => { setTab(t.key); if (!sheetOpen) onToggleSheet(); }}
           >
             {t.label}
           </button>

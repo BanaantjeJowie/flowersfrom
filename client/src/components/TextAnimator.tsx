@@ -84,6 +84,41 @@ export function AnimatedMessage({
   );
 }
 
+// Per-character animations render each character as an inline-block (needed for
+// transforms). Inline-blocks create line-break opportunities between them, which
+// used to split words mid-word on narrow screens — so characters are grouped into
+// nowrap word units, and lines are split on "\n".
+function PerCharText({
+  text, baseDelay, renderChar,
+}: {
+  text: string;
+  baseDelay: number;
+  renderChar: (c: string, k: number) => ReactElement;
+}): ReactElement {
+  let k = 0;
+  return (
+    <span style={{ whiteSpace: 'normal' }}>
+      {text.split('\n').map((line, li) => {
+        const words = line.split(' ');
+        return (
+          <span key={li} style={{ display: 'block', minHeight: '0.2em' }}>
+            {line.length === 0
+              ? '\u00A0'
+              : words.map((word, wi) => (
+                  <span key={wi} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+                    {Array.from(word).map((c, ci) => (
+                      <span key={ci}>{renderChar(c, k++)}</span>
+                    ))}
+                    {wi < words.length - 1 ? '\u00A0' : ''}
+                  </span>
+                ))}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 function AnimatedText({ text, style, baseDelay, isSignature }: { text: string; style: string; baseDelay: number; isSignature: boolean }): ReactElement {
   const chars = Array.from(text);
 
@@ -109,36 +144,38 @@ function AnimatedText({ text, style, baseDelay, isSignature }: { text: string; s
 
     case 'letters':
       return (
-        <span style={{ whiteSpace: 'pre-wrap' }}>
-          {chars.map((c, i) => (
+        <PerCharText
+          text={text}
+          baseDelay={baseDelay}
+          renderChar={(c, k) => (
             <motion.span
-              key={i}
-              initial={{ opacity: 0, y: 14, rotate: i % 2 ? 6 : -6, display: 'inline-block' }}
+              initial={{ opacity: 0, y: 14, rotate: k % 2 ? 6 : -6 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{ delay: baseDelay + i * 0.035, type: 'spring', stiffness: 220, damping: 16 }}
+              transition={{ delay: baseDelay + k * 0.035, type: 'spring', stiffness: 220, damping: 16 }}
               style={{ display: 'inline-block' }}
             >
               {c}
             </motion.span>
-          ))}
-        </span>
+          )}
+        />
       );
 
     case 'handwritten':
       return (
-        <span style={{ whiteSpace: 'pre-wrap' }}>
-          {chars.map((c, i) => (
+        <PerCharText
+          text={text}
+          baseDelay={baseDelay}
+          renderChar={(c, k) => (
             <motion.span
-              key={i}
               initial={{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
               animate={{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }}
-              transition={{ delay: baseDelay + i * 0.06, duration: 0.16, ease: 'linear' }}
+              transition={{ delay: baseDelay + k * 0.06, duration: 0.16, ease: 'linear' }}
               style={{ display: 'inline-block' }}
             >
               {c}
             </motion.span>
-          ))}
-        </span>
+          )}
+        />
       );
 
     case 'slide':
@@ -147,7 +184,7 @@ function AnimatedText({ text, style, baseDelay, isSignature }: { text: string; s
           initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: baseDelay, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          style={{ display: 'inline-block' }}
+          style={{ display: 'block', whiteSpace: 'pre-wrap' }}
         >
           {text}
         </motion.span>
@@ -162,7 +199,7 @@ function AnimatedText({ text, style, baseDelay, isSignature }: { text: string; s
             opacity: { delay: baseDelay, duration: 0.8 },
             y: { delay: baseDelay + 0.4, duration: 6, repeat: Infinity, ease: 'easeInOut' },
           }}
-          style={{ display: 'inline-block' }}
+          style={{ display: 'block', whiteSpace: 'pre-wrap' }}
         >
           {text}
         </motion.span>
@@ -175,6 +212,7 @@ function AnimatedText({ text, style, baseDelay, isSignature }: { text: string; s
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: baseDelay, duration: 1.1, ease: 'easeOut' }}
+          style={{ whiteSpace: 'pre-wrap' }}
         >
           {text}
         </motion.span>

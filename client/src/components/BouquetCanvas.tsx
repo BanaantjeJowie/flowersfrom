@@ -81,7 +81,7 @@ export function BouquetCanvas({
     <div
       ref={canvasRef}
       className={`ff-canvas ${className}`}
-      style={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', borderRadius: 'inherit', touchAction: interactive ? 'none' : undefined, ...style }}
+      style={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', borderRadius: 'inherit', ...style }}
       onPointerMove={interactive ? pointerMove : undefined}
       onPointerUp={interactive ? pointerUp : undefined}
       onPointerLeave={interactive ? pointerUp : undefined}

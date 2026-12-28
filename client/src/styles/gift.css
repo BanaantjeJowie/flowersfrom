@@ -52,9 +52,8 @@
 }
 
 .ff-gift-canvas-card {
-  width: 100%;
+  width: min(100%, 560px, 48vh);
   aspect-ratio: 4 / 5;
-  max-height: 60vh;
   border-radius: var(--r-lg);
   overflow: hidden;
   box-shadow: var(--shadow-lift);
