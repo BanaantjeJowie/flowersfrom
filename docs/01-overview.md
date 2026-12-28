@@ -48,7 +48,7 @@ Light and dark themes share one token set. Toggle with the ☾ / ☀ button (das
 
 ## Status
 
-- Production URL: `http://192.168.0.115:3300`
+- Production URL: `https://flowersfrom.banaantjejowie.com` (Cloudflare Tunnel) · LAN: `http://192.168.0.115:3300`
 - Host: `bananafin` (192.168.0.115), tarball deploy in `~/flowersfrom`, Docker Compose project `flowersfrom`
 - Containers: `flowersfrom-db`, `flowersfrom-api`, `flowersfrom-web`
 - Data: Postgres volume `flowersfrom_db`

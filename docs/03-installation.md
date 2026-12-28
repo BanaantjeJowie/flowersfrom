@@ -16,8 +16,8 @@ POSTGRES_DB=flowersfrom
 DATABASE_URL=postgresql://flowersfrom:<same password>@db:5432/flowersfrom
 PORT=4000
 SESSION_SECRET=<openssl rand -hex 48>
-COOKIE_SECURE=false
-PUBLIC_BASE_URL=http://192.168.0.115:3300
+COOKIE_SECURE=auto
+PUBLIC_BASE_URL=https://flowersfrom.banaantjejowie.com
 ADMIN_SETUP_TOKEN=<openssl rand -hex 24>
 APP_PORT=3300
 ```
@@ -57,9 +57,27 @@ The client build output is `client/dist`; the client Docker image builds it and 
 
 | What | Where |
 | --- | --- |
+| App (public, HTTPS) | `https://flowersfrom.banaantjejowie.com` (Cloudflare Tunnel) |
 | App (LAN) | `http://192.168.0.115:3300` (host port from `APP_PORT`) |
 | API | internal only (`api:4000`) — not published to the host |
 | PostgreSQL | internal only (`db:5432`) — not published to the host |
-| Public gift link | `http://192.168.0.115:3300/gift/<token>` |
+| Public gift link | `https://flowersfrom.banaantjejowie.com/gift/<token>` |
 
-Cloudflare / external HTTPS is **not** configured for this app. If it is added later: put it behind a tunnel/reverse proxy to `:3300`, set `PUBLIC_BASE_URL` to the external https URL, set `COOKIE_SECURE=true`, and restart the api + web containers.
+## Cloudflare Tunnel
+
+The existing (owner-managed) Cloudflare Tunnel publishes the app:
+
+- **Public hostname:** `flowersfrom.banaantjejowie.com`
+- **Service type:** `HTTP`
+- **Service URL:** `http://192.168.0.115:3300`
+
+Application settings that go with it (host `~/flowersfrom/.env`):
+
+```
+PUBLIC_BASE_URL=https://flowersfrom.banaantjejowie.com
+COOKIE_SECURE=auto
+```
+
+- `PUBLIC_BASE_URL` is the base for every share link. Links are composed when read (the `publications` table stores only the token + snapshot), so switching the domain changes all displayed/returned URLs immediately — no re-publishing needed. Links already copied with the old LAN address keep working while the LAN address is reachable.
+- `COOKIE_SECURE=auto` (default): the session cookie gets the `Secure` flag when the request arrives over HTTPS (`X-Forwarded-Proto: https`, forwarded by nginx from the tunnel) and stays a plain cookie on LAN HTTP — admin login works on both URLs. Use `true` to force Secure everywhere, `false` to never set it.
+- No other Cloudflare configuration is needed (no cache rules required; `/api/*` is dynamic).

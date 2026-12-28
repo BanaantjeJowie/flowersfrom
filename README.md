@@ -4,7 +4,7 @@
 
 Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrange a bouquet in a visual studio — picking illustrated SVG flowers, background, vibe, wrapping, ribbon, message and message animation — then publish it as a unique link. The recipient opens the link (no account needed), taps a closed gift box, watches it burst open and the bouquet bloom in, followed by the personalised message.
 
-- **Production:** https://flowersfrom.banaantjejowie.com
+- **Production:** https://flowersfrom.banaantjejowie.com (Cloudflare Tunnel) https://flowersfrom.banaantjejowie.com
 - **Stack:** React 18 + TypeScript + Vite + Framer Motion (client) · Node 22 + Express + PostgreSQL 16 (API) · Docker Compose behind nginx
 - **Rendering:** strictly 2D — hand-illustrated SVG sprites, CSS layers, no WebGL/Three.js
 
@@ -108,8 +108,8 @@ Or run everything with Docker: `docker compose up -d --build` (web on `APP_PORT`
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | yes | Postgres credentials (keep DB on the internal network) |
 | `DATABASE_URL` | yes | e.g. `postgresql://flowersfrom:<pw>@db:5432/flowersfrom` |
 | `SESSION_SECRET` | yes | ≥ 16 chars; `openssl rand -hex 48` |
-| `COOKIE_SECURE` | no | `false` on LAN HTTP, `true` behind HTTPS |
-| `PUBLIC_BASE_URL` | no | Base used in share links (default `http://localhost:3300`) |
+| `COOKIE_SECURE` | no | `auto` (default): Secure cookie when the request arrives over HTTPS (X-Forwarded-Proto from nginx/Cloudflare Tunnel), plain cookie on LAN HTTP; `true`/`false` to force |
+| `PUBLIC_BASE_URL` | no | Base used in share links (default `https://flowersfrom.banaantjejowie.com`) |
 | `ADMIN_SETUP_TOKEN` | no | Enables first-run setup while no admin exists; one-time |
 | `APP_PORT` | no | Host port for the web container (default 3300) |
 
@@ -128,6 +128,7 @@ ssh <user>@<host> \
 ```
 
 - `.env` is created once by hand on the host (`chmod 600`) and is **not** part of the tarball.
+- **Public hostname (Cloudflare Tunnel, owner-managed):** `https://flowersfrom.banaantjejowie.com` → Public hostname → Service type **HTTP** → Service URL `https://flowersfrom.banaantjejowie.com` (same pattern as travel-hub :3100). The host `.env` sets `PUBLIC_BASE_URL=https://flowersfrom.banaantjejowie.com` and `COOKIE_SECURE=auto`. Share links are built when read, from `PUBLIC_BASE_URL` (snapshots store only the token), so every gift link in the UI flips to the new domain — nothing to re-publish. The LAN address keeps working for admin use.
 - Containers: `flowersfrom-db`, `flowersfrom-api`, `flowersfrom-web` (`docker compose ps`).
 - Smoke test: `ssh <user>@<host> 'python3 ~/flowersfrom/scripts/smoke-test.py'`.
 - Admin credentials for the initial account are stored on the host in `~/flowersfrom/ADMIN_LOGIN.txt` (600).

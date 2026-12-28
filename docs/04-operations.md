@@ -50,7 +50,7 @@ docker compose exec api node dist/scripts/create-admin.js admin 'new-long-passwo
 
 ## Gift links
 
-- Each **Publish** creates a new link: `/gift/<43-char base64url token>`.
+- Each **Publish** creates a new link on the public domain: `https://flowersfrom.banaantjejowie.com/gift/<43-char base64url token>` (same token also answers on the LAN address).
 - Links are immutable snapshots: later edits to the bouquet do not change a sent link.
 - In the Studio, **Links (n)** opens the panel listing every link with Open / Copy / Revoke.
 - Revoked links return `404 this gift link is no longer available` — the recipient page shows a friendly explanation.
