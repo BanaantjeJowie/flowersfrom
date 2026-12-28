@@ -28,6 +28,20 @@ Flowersfrom is a self-hosted web application for creating and sending interactiv
 | Presets | 6 built-in + user-saved presets |
 | Publishing | immutable snapshots; multiple links per bouquet; individual revoke |
 
+## Accounts & invites
+
+- The first account created (setup token, or `scripts/smoke-test.py`) is the **owner**.
+- The owner opens **Account** (`/account`) → *Invite someone* → gets a single-use link like `/register?invite=<token>` (valid 1–30 days, revocable).
+- The invitee opens the link, picks a username + password, and is signed in as a **member**.
+- Members share the same bouquet studio/dashboard (bouquets are not per-user).
+- Everyone can change their own username and password on `/account`. Only the owner sees **Team** and **Invite someone**; removing a member signs them out immediately.
+
+## Editor gestures
+
+- Drag a flower to move it; the **↻ knob** on a selected element (or **right-drag**) rotates it; the **scroll wheel** resizes it.
+- Arrow keys nudge (Shift = bigger steps), `[` / `]` rotate, `+` / `−` scale, Delete removes, Ctrl/Cmd+Z undoes.
+- The Element panel has colour variant, stem toggle, size/rotation sliders (with reset), layer order (bring to front … send to back) and duplicate/remove.
+
 ## Status
 
 - Production URL: `http://192.168.0.115:3300`

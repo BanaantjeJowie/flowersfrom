@@ -167,10 +167,6 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
   const order = draft.flowers.map((_, i) => i).sort((a, b) => (draft.flowers[a].zIndex - draft.flowers[b].zIndex) || (a - b));
   const total = draft.flowers.length;
   const layerRank = order.indexOf(idx) + 1;
-  const setPct = (key: 'x' | 'y', raw: string) => {
-    const n = Number(raw);
-    if (Number.isFinite(n)) patchFlower(idx, { [key]: Math.round(Math.max(0, Math.min(100, n)) * 10) / 10 });
-  };
 
   return (
     <div style={{ display: 'grid', gap: 18 }}>
@@ -198,24 +194,6 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
       )}
 
       <div>
-        <span className="ff-label">Position · drag on canvas or type</span>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <label style={{ flex: 1, display: 'grid', gap: 3 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: 'var(--ink-soft)' }}>X % (left → right)</span>
-            <input className="ff-input" type="number" inputMode="decimal" min={0} max={100} step={0.5}
-              value={Math.round(f.x * 10) / 10} onChange={(e) => setPct('x', e.target.value)}
-              aria-label="Horizontal position in percent" />
-          </label>
-          <label style={{ flex: 1, display: 'grid', gap: 3 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: 'var(--ink-soft)' }}>Y % (top → bottom)</span>
-            <input className="ff-input" type="number" inputMode="decimal" min={0} max={100} step={0.5}
-              value={Math.round(f.y * 10) / 10} onChange={(e) => setPct('y', e.target.value)}
-              aria-label="Vertical position in percent" />
-          </label>
-        </div>
-      </div>
-
-      <div>
         <span className="ff-label">Stem</span>
         <button
           className={`ff-chip ${f.stem ? 'ff-chip-active' : ''}`}
@@ -235,8 +213,11 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
       </div>
 
       <div>
-        <span className="ff-label">Rotation · {Math.round(f.rotation)}°</span>
-        <input className="ff-range" type="range" min={-180} max={180} step={1} value={f.rotation}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span className="ff-label" style={{ marginBottom: 0 }}>Rotation · {Math.round(f.rotation)}°</span>
+          <button className="ff-chip" style={{ fontSize: 11.5, padding: '2px 8px' }} onClick={() => patchFlower(idx, { rotation: 0 })}>reset 0°</button>
+        </div>
+        <input className="ff-range" style={{ marginTop: 6 }} type="range" min={-180} max={180} step={1} value={f.rotation}
           onChange={(e) => patchFlower(idx, { rotation: Number(e.target.value) })} />
       </div>
 
@@ -253,6 +234,10 @@ function ElementTab({ draft, catalog, selected, patchFlower, removeFlower, dupli
             disabled={layerRank === 1} onClick={() => moveLayer(idx, 'back')}>⤓ Send to back</button>
         </div>
       </div>
+
+      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: 'var(--ink-soft)' }}>
+        Drag to move · <strong>right-drag</strong> or the ↻ knob to rotate · <strong>scroll</strong> to resize · arrow keys nudge · [ ] rotate · + − scale
+      </p>
 
       <div style={{ display: 'flex', gap: 8 }}>
         <button className="ff-btn" style={{ fontSize: 13, padding: '6px 12px' }} onClick={() => duplicateFlower(idx)}>Duplicate</button>

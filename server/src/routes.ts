@@ -3,11 +3,14 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { config } from './config.js';
 import { query } from './db.js';
+import { randomBytes } from 'node:crypto';
 import {
-  requireAuth, verifyPassword, countAdmins, createAdmin, findByUsername, setPassword,
+  requireAuth, requireOwner, verifyPassword, countAdmins, createAdmin, findByUsername, findUserById,
+  setPassword, setUsername,
 } from './auth.js';
 import {
-  bouquetSchema, loginSchema, setupSchema, saveAsPresetSchema,
+  bouquetSchema, loginSchema, setupSchema, saveAsPresetSchema, registerSchema, accountSchema,
+  inviteCreateSchema,
 } from './validation.js';
 import { buildSnapshot, newPublicToken } from './snapshot.js';
 import { seedCatalog } from './catalog.js';
@@ -59,24 +62,61 @@ api.post('/auth/setup', loginLimiter, async (req, res) => {
     res.status(409).json({ error: 'an administrator already exists' });
     return;
   }
-  const id = await createAdmin(username, password);
+  const id = await createAdmin(username, password, 'owner');
   req.session.userId = id;
   req.session.username = username;
-  res.status(201).json({ ok: true, username });
+  req.session.role = 'owner';
+  res.status(201).json({ ok: true, username, role: 'owner' });
 });
 
 api.post('/auth/login', loginLimiter, async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: 'invalid input' }); return; }
   const user = await findByUsername(parsed.data.username);
-  if (!user || !verifyPassword(parsed.data.password, user.password_hash)) {
+  if (!user || !user.is_active || !verifyPassword(parsed.data.password, user.password_hash)) {
     res.status(401).json({ error: 'invalid username or password' });
     return;
   }
-  // rotate session id on login to fix session fixation
   req.session.userId = user.id;
   req.session.username = user.username;
-  res.json({ ok: true, username: user.username });
+  req.session.role = user.role;
+  res.json({ ok: true, username: user.username, role: user.role });
+});
+
+/** Register through an invite link (public — the invite token is the authorisation). */
+api.post('/auth/register', loginLimiter, async (req, res) => {
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: 'invalid input', details: parsed.error.flatten() }); return; }
+  const { token, username, password } = parsed.data;
+
+  const inv = await query(
+    `SELECT * FROM invites WHERE token = $1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()`,
+    [token],
+  );
+  if (inv.rows.length === 0) {
+    res.status(410).json({ error: 'this invite is no longer valid' });
+    return;
+  }
+  if (await findByUsername(username)) {
+    res.status(409).json({ error: 'that username is taken' });
+    return;
+  }
+  const role = inv.rows[0].role === 'owner' ? 'member' : inv.rows[0].role;
+  const id = await createAdmin(username, password, role);
+  // mark accepted (only if still unclaimed — races resolve to a single winner)
+  const claim = await query(
+    'UPDATE invites SET accepted_at = now(), accepted_by = $2 WHERE id = $1 AND accepted_at IS NULL AND revoked_at IS NULL',
+    [inv.rows[0].id, id],
+  );
+  if (!claim.rowCount) {
+    await query('DELETE FROM admin_users WHERE id = $1', [id]);
+    res.status(410).json({ error: 'this invite is no longer valid' });
+    return;
+  }
+  req.session.userId = id;
+  req.session.username = username;
+  req.session.role = role;
+  res.status(201).json({ ok: true, username, role });
 });
 
 api.post('/auth/logout', (req, res) => {
@@ -86,9 +126,11 @@ api.post('/auth/logout', (req, res) => {
   });
 });
 
-api.get('/auth/me', (req, res) => {
+api.get('/auth/me', async (req, res) => {
   if (!req.session.userId) { res.status(401).json({ authenticated: false }); return; }
-  res.json({ authenticated: true, username: req.session.username });
+  const user = await findUserById(req.session.userId);
+  if (!user || !user.is_active) { res.status(401).json({ authenticated: false }); return; }
+  res.json({ authenticated: true, username: user.username, role: user.role });
 });
 
 api.get('/auth/status', async (_req, res) => {
@@ -100,16 +142,131 @@ api.get('/auth/status', async (_req, res) => {
   }
 });
 
-api.post('/auth/password', requireAuth, async (req, res) => {
-  const body = z.object({ currentPassword: z.string(), newPassword: z.string().min(10) }).safeParse(req.body);
-  if (!body.success) { res.status(400).json({ error: 'invalid input' }); return; }
-  const user = await findByUsername(req.session.username!);
-  if (!user || !verifyPassword(body.data.currentPassword, user.password_hash)) {
+/** Account settings: change own username and/or password (current password required). */
+api.patch('/auth/account', requireAuth, async (req, res) => {
+  const body = accountSchema.safeParse(req.body);
+  if (!body.success) { res.status(400).json({ error: 'invalid input', details: body.error.flatten() }); return; }
+  const me = await findUserById(req.user!.id);
+  if (!me || !verifyPassword(body.data.currentPassword, me.password_hash)) {
     res.status(403).json({ error: 'current password is incorrect' });
     return;
   }
-  await setPassword(user.id, body.data.newPassword);
+  const changes: string[] = [];
+  if (body.data.username && body.data.username !== me.username) {
+    const taken = await findByUsername(body.data.username);
+    if (taken) { res.status(409).json({ error: 'that username is taken' }); return; }
+    await setUsername(me.id, body.data.username);
+    req.session.username = body.data.username;
+    changes.push('username');
+  }
+  if (body.data.newPassword) {
+    await setPassword(me.id, body.data.newPassword);
+    changes.push('password');
+  }
+  if (changes.length === 0) { res.status(400).json({ error: 'nothing to change' }); return; }
+  res.json({ ok: true, username: req.session.username, role: me.role, changed: changes });
+});
+
+// keep the old endpoint as an alias (password only)
+api.post('/auth/password', requireAuth, async (req, res) => {
+  const body = z.object({ currentPassword: z.string(), newPassword: z.string().min(10) }).safeParse(req.body);
+  if (!body.success) { res.status(400).json({ error: 'invalid input' }); return; }
+  const me = await findUserById(req.user!.id);
+  if (!me || !verifyPassword(body.data.currentPassword, me.password_hash)) {
+    res.status(403).json({ error: 'current password is incorrect' });
+    return;
+  }
+  await setPassword(me.id, body.data.newPassword);
   res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- users (owner)
+
+api.get('/users', requireAuth, requireOwner, async (_req, res) => {
+  const { rows } = await query(
+    'SELECT id, username, role, is_active, created_at FROM admin_users ORDER BY (role = \'owner\') DESC, created_at ASC',
+  );
+  res.json(rows.map((r: any) => ({ id: r.id, username: r.username, role: r.role, isActive: r.is_active, createdAt: r.created_at })));
+});
+
+api.delete('/users/:id', requireAuth, requireOwner, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: 'invalid id' }); return; }
+  if (id === req.user!.id) { res.status(400).json({ error: 'you cannot remove your own account' }); return; }
+  const target = await findUserById(id);
+  if (!target) { res.status(404).json({ error: 'user not found' }); return; }
+  if (target.role === 'owner') { res.status(400).json({ error: 'the owner account cannot be removed' }); return; }
+  await query('DELETE FROM admin_users WHERE id = $1', [id]);
+  // drop that user's sessions so they are signed out immediately
+  await query("DELETE FROM sessions WHERE sess->>'userId' = $1", [String(id)]).catch(() => undefined);
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- invites (owner)
+
+function inviteStatus(r: any): 'pending' | 'accepted' | 'revoked' | 'expired' {
+  if (r.accepted_at) return 'accepted';
+  if (r.revoked_at) return 'revoked';
+  if (new Date(r.expires_at).getTime() < Date.now()) return 'expired';
+  return 'pending';
+}
+
+function inviteView(r: any) {
+  return {
+    id: r.id,
+    token: r.token,
+    url: `${config.PUBLIC_BASE_URL}/register?invite=${r.token}`,
+    note: r.note,
+    status: inviteStatus(r),
+    createdAt: r.created_at,
+    expiresAt: r.expires_at,
+    acceptedAt: r.accepted_at,
+    acceptedBy: r.accepted_username ?? null,
+  };
+}
+
+api.get('/invites', requireAuth, requireOwner, async (_req, res) => {
+  const { rows } = await query(
+    `SELECT i.*, u.username AS accepted_username
+     FROM invites i LEFT JOIN admin_users u ON u.id = i.accepted_by
+     ORDER BY i.created_at DESC LIMIT 100`,
+  );
+  res.json(rows.map(inviteView));
+});
+
+api.post('/invites', requireAuth, requireOwner, async (req, res) => {
+  const parsed = inviteCreateSchema.safeParse(req.body ?? {});
+  if (!parsed.success) { res.status(400).json({ error: 'invalid input', details: parsed.error.flatten() }); return; }
+  const token = randomBytes(24).toString('base64url');
+  const { rows } = await query(
+    `INSERT INTO invites (token, note, created_by, expires_at)
+     VALUES ($1, $2, $3, now() + ($4 * interval '1 day'))
+     RETURNING *`,
+    [token, parsed.data.note ?? '', req.user!.id, parsed.data.expiresInDays],
+  );
+  res.status(201).json(inviteView(rows[0]));
+});
+
+api.post('/invites/:id/revoke', requireAuth, requireOwner, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: 'invalid id' }); return; }
+  const { rowCount } = await query(
+    'UPDATE invites SET revoked_at = now() WHERE id = $1 AND accepted_at IS NULL AND revoked_at IS NULL',
+    [id],
+  );
+  if (!rowCount) { res.status(404).json({ error: 'no pending invite with that id' }); return; }
+  res.json({ ok: true });
+});
+
+/** Public: check whether an invite token is still usable (for the register page). */
+api.get('/invites/:token', async (req, res) => {
+  const token = String(req.params.token);
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) { res.status(404).json({ valid: false }); return; }
+  const { rows } = await query('SELECT * FROM invites WHERE token = $1', [token]);
+  if (rows.length === 0) { res.json({ valid: false }); return; }
+  const r = rows[0];
+  const status = inviteStatus(r);
+  res.json({ valid: status === 'pending', status, note: r.note || null, expiresAt: r.expires_at });
 });
 
 // ---------------------------------------------------------------- catalog

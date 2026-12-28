@@ -23,7 +23,8 @@ Boot sequence of the API (`server/src/index.ts`): validate env (fail-fast via zo
 
 | Table | Purpose |
 | --- | --- |
-| `admin_users` | administrator accounts; `password_hash` = `scrypt:<salt hex>:<hash hex>` |
+| `admin_users` | accounts; `password_hash` = `scrypt:<salt hex>:<hash hex>`, `role` (`owner` \| `member`), `is_active` |
+| `invites` | single-use invite links: `token`, `note`, `role`, `created_by`, `expires_at`, `accepted_at`/`accepted_by`, `revoked_at` |
 | `flower_types` | catalog of sprites: `key`, `name`, `category`, `variants` JSONB `[{key,label,colors{primary,secondary,accent,center}}]` |
 | `backgrounds`, `vibes` | catalog definitions as JSONB `config` |
 | `presets` | `config` JSONB = full composition template; built-in flag |
@@ -37,7 +38,9 @@ Boot sequence of the API (`server/src/index.ts`): validate env (fail-fast via zo
 ## API surface (`/api`)
 
 - `GET /health`
-- `GET /auth/status`, `GET /auth/me`, `POST /auth/setup` (token-gated, zero-admin only), `POST /auth/login` (rate limited), `POST /auth/logout`, `POST /auth/password`
+- `GET /auth/status`, `GET /auth/me` (returns `username` + `role`), `POST /auth/setup` (token-gated, zero-admin only → owner), `POST /auth/login` (rate limited), `POST /auth/register` (invite token, public), `POST /auth/logout`, `PATCH /auth/account` (change own username and/or password; current password required), `POST /auth/password` (alias)
+- `GET /users`, `DELETE /users/:id` (owner only; cannot remove self or the owner; deletes the user's sessions)
+- `GET /invites`, `POST /invites` (owner only; `{note?, expiresInDays?}`), `POST /invites/:id/revoke`, `GET /invites/:token` (public validity check for the register page)
 - `GET /catalog` (auth)
 - `GET /bouquets?q=&status=` (auth; includes lightweight preview + live link count)
 - `GET|POST /bouquets`, `PUT|DELETE /bouquets/:id`, `POST /bouquets/:id/duplicate`

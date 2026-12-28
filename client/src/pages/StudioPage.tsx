@@ -179,12 +179,23 @@ export function StudioPage(): ReactElement {
   }, [pushHistory, draft.flowers.length]);
 
   const patchFlower = useCallback((index: number, p: Partial<BouquetDraft['flowers'][number]>) => {
+    pushHistoryMerged(index);
     setDraft((d) => ({
       ...d,
       flowers: d.flowers.map((f, i) => (i === index ? { ...f, ...p } : f)),
     }));
-    setDirty(true);
-  }, []);
+  }, [pushHistoryMerged]);
+
+  // gesture-driven edits (rotate knob / right-drag, scroll-to-scale) — merged undo steps
+  const rotateFlower = useCallback((index: number, rotation: number) => {
+    pushHistoryMerged(index);
+    setDraft((d) => ({ ...d, flowers: d.flowers.map((f, i) => (i === index ? { ...f, rotation } : f)) }));
+  }, [pushHistoryMerged]);
+
+  const scaleFlower = useCallback((index: number, scale: number) => {
+    pushHistoryMerged(index);
+    setDraft((d) => ({ ...d, flowers: d.flowers.map((f, i) => (i === index ? { ...f, scale } : f)) }));
+  }, [pushHistoryMerged]);
 
   const moveFlower = useCallback((index: number, x: number, y: number) => {
     pushHistoryMerged(index);
@@ -340,6 +351,16 @@ export function StudioPage(): ReactElement {
         e.preventDefault(); save();
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected !== null) {
         e.preventDefault(); removeFlower(selected);
+      } else if (selected !== null && (e.key === '[' || e.key === ']')) {
+        e.preventDefault();
+        const cur = draft.flowers[selected]?.rotation ?? 0;
+        const delta = (e.key === ']' ? 5 : -5) * (e.shiftKey ? 3 : 1);
+        rotateFlower(selected, Math.round((((cur + delta + 180) % 360) + 360) % 360 - 180));
+      } else if (selected !== null && (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_')) {
+        e.preventDefault();
+        const cur = draft.flowers[selected]?.scale ?? 1;
+        const next = Math.min(2.5, Math.max(0.3, Math.round((cur + (e.key === '+' || e.key === '=' ? 0.05 : -0.05)) * 100) / 100));
+        scaleFlower(selected, next);
       } else if (e.key === 'Escape') {
         setSelected(null);
         setPreviewOpen(false);
@@ -347,7 +368,7 @@ export function StudioPage(): ReactElement {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo, save, selected, removeFlower]);
+  }, [undo, redo, save, selected, removeFlower, draft.flowers, rotateFlower, scaleFlower]);
 
   // ---- resolved render flowers
   const colorFor = useCallback((flowerKey: string, variantKey: string): FlowerColors => {
@@ -449,13 +470,15 @@ export function StudioPage(): ReactElement {
               selectedId={selected}
               onSelect={handleSelect}
               onMove={moveFlower}
+              onRotate={rotateFlower}
+              onScale={scaleFlower}
               style={{ position: 'absolute', inset: 0 }}
             />
           </div>
           <p className="ff-studio-canvas-hint">
             {draft.flowers.length === 0
               ? 'add flowers from the library — then drag them around'
-              : `${draft.flowers.length} element${draft.flowers.length === 1 ? '' : 's'} · click to select · drag to move`}
+              : `${draft.flowers.length} element${draft.flowers.length === 1 ? '' : 's'} · drag to move · right-drag to rotate · scroll to resize`}
           </p>
         </div>
 

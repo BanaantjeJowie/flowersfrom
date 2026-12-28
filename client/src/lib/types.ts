@@ -154,3 +154,34 @@ export interface GiftSnapshot {
   animation: AnimationConfig;
   flowers: Array<FlowerPlacement & { colors: FlowerColors }>;
 }
+
+// ---- accounts & invites ----
+
+export type AccountRole = 'owner' | 'member';
+
+export interface UserSummary {
+  id: number;
+  username: string;
+  role: AccountRole;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface Invite {
+  id: number;
+  token: string;
+  url: string;
+  note: string;
+  status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  createdAt: string;
+  expiresAt: string;
+  acceptedAt: string | null;
+  acceptedBy: string | null;
+}
+
+export interface InviteInfo {
+  valid: boolean;
+  status?: 'pending' | 'accepted' | 'revoked' | 'expired';
+  note?: string | null;
+  expiresAt?: string;
+}

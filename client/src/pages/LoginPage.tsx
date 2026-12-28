@@ -1,7 +1,7 @@
 // Login page — also handles first-run admin setup when no admin exists.
 
 import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
@@ -120,6 +120,12 @@ export function LoginPage(): ReactElement {
             {mode === 'setup' && (
               <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-soft)', textAlign: 'center' }}>
                 The setup token is only accepted once, while no administrator exists.
+              </p>
+            )}
+
+            {mode === 'login' && (
+              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-soft)', textAlign: 'center' }}>
+                New here? Sign-up is invite-only — open your invite link, or <Link to="/register" style={{ color: 'var(--pink-deep)' }}>enter it here</Link>.
               </p>
             )}
           </form>

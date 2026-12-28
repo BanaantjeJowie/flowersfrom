@@ -20,7 +20,8 @@ Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrang
 | **Presets** | 6 built-in curated presets + "save current bouquet as preset" (custom presets) |
 | **Publishing** | Each publish creates an immutable snapshot + a 256-bit unguessable token → `/gift/<token>`. Re-publishing makes a new link; links can be revoked individually; the bouquet keeps evolving without changing sent gifts |
 | **Gift experience** | Illustrated closed gift box (tap to open), lid-burst animation with sparkles, staggered bloom-in of the bouquet, animated message typography, drifting vibe decorations, replay button, `prefers-reduced-motion` support, mobile-first layout |
-| **Accounts** | Single-admin model — first-run setup guarded by a one-time `ADMIN_SETUP_TOKEN` (only allowed while zero admins exist), scrypt password hashing, server-side sessions in Postgres (`connect-pg-simple`), login rate limiting (10 / 15 min) |
+| **Accounts** | Invite-only multi-user: the first account is the **owner** (bootstrapped with the one-time `ADMIN_SETUP_TOKEN`); the owner creates single-use **invite links** (`/register?invite=<token>`, 1–30 day expiry, revocable) and members join with their own username + password. Everyone can change their own username/password on `/account`. Owner-only: team list, remove member (signed out immediately), invite management. scrypt hashing, Postgres sessions, login rate limiting (10 / 15 min) |
+| **Editing** | Drag to move · **right-drag** or the **↻ knob** to rotate (knob works on touch) · **scroll wheel** to resize · arrow keys nudge · `[` `]` rotate · `+` `−` scale · undo/redo (gestures merge into one step) · rotate reset · layer order with rank · optional stem per element · presets |
 
 ---
 

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { bouquetSchema, loginSchema, setupSchema, flowerPlacementSchema } from '../src/validation.js';
+import { bouquetSchema, loginSchema, setupSchema, flowerPlacementSchema, registerSchema, accountSchema, inviteCreateSchema } from '../src/validation.js';
 
 const validFlower = {
   kind: 'flower', flower: 'rose', variant: 'blush',
@@ -83,6 +83,27 @@ describe('bouquet schema', () => {
       typography: { ...validBouquet.typography, position: 'over', letterSpacing: 'wide' },
     });
     assert.ok(r2.success, JSON.stringify(r2.error?.issues));
+  });
+});
+
+describe('account & invite schemas', () => {
+  test('register requires a token and a valid password', () => {
+    assert.equal(registerSchema.safeParse({ token: 'short', username: 'bob', password: 'a-long-enough-password' }).success, false);
+    assert.ok(registerSchema.safeParse({ token: 'x'.repeat(32), username: 'bob', password: 'a-long-enough-password' }).success);
+    assert.equal(registerSchema.safeParse({ token: 'x'.repeat(32), username: 'bad name', password: 'a-long-enough-password' }).success, false);
+  });
+  test('account update accepts username and/or password changes', () => {
+    assert.ok(accountSchema.safeParse({ currentPassword: 'x', username: 'newname' }).success);
+    assert.ok(accountSchema.safeParse({ currentPassword: 'x', newPassword: 'a-long-enough-password' }).success);
+    assert.equal(accountSchema.safeParse({ currentPassword: 'x', newPassword: 'short' }).success, false);
+    assert.equal(accountSchema.safeParse({ username: 'newname' }).success, false);
+  });
+  test('invite create schema defaults + bounds', () => {
+    const r = inviteCreateSchema.safeParse({});
+    assert.ok(r.success);
+    if (r.success) { assert.equal(r.data.expiresInDays, 7); assert.equal(r.data.note, ''); }
+    assert.equal(inviteCreateSchema.safeParse({ expiresInDays: 99 }).success, false);
+    assert.equal(inviteCreateSchema.safeParse({ expiresInDays: 0 }).success, false);
   });
 });
 

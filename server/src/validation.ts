@@ -49,10 +49,30 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+export const usernameSchema = z.string().min(3).max(40).regex(/^[a-zA-Z0-9_.-]+$/, 'letters, numbers, _ . - only');
+export const newPasswordSchema = z.string().min(10).max(200);
+
 export const setupSchema = z.object({
-  username: z.string().min(3).max(40).regex(/^[a-zA-Z0-9_.-]+$/, 'letters, numbers, _ . - only'),
-  password: z.string().min(10).max(200),
+  username: usernameSchema,
+  password: newPasswordSchema,
   setupToken: z.string().min(1),
+});
+
+export const registerSchema = z.object({
+  token: z.string().min(10).max(120),
+  username: usernameSchema,
+  password: newPasswordSchema,
+});
+
+export const accountSchema = z.object({
+  currentPassword: z.string().min(1).max(200),
+  username: usernameSchema.optional(),
+  newPassword: newPasswordSchema.optional(),
+});
+
+export const inviteCreateSchema = z.object({
+  note: z.string().max(120).optional().default(''),
+  expiresInDays: z.number().int().min(1).max(30).optional().default(7),
 });
 
 export const saveAsPresetSchema = z.object({

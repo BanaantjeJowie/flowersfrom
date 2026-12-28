@@ -298,6 +298,30 @@
   white-space: nowrap;
 }
 
+/* rotate handle shown on the selected element (works with mouse + touch) */
+.ff-rotate-knob {
+  position: absolute;
+  right: -11%;
+  top: -11%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--pink-deep);
+  border: 1.5px solid var(--pink-deep);
+  box-shadow: 0 2px 8px rgba(74, 59, 62, 0.25);
+  font-size: 15px;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 5;
+}
+.ff-rotate-knob:active { cursor: grabbing; background: var(--pink-deep); color: var(--paper); }
+
 /* ---------- mobile studio: horizontal library strip + bottom-sheet inspector ---------- */
 
 .ff-sheet-handle { display: none; }
@@ -334,6 +358,7 @@
   }
   .ff-studio-canvas-frame { width: min(100cqw, calc(100cqh * 0.8), 420px); max-height: none; max-width: none; aspect-ratio: 4 / 5; }
   .ff-studio-canvas-hint { display: none; }
+  .ff-rotate-knob { width: 34px; height: 34px; font-size: 17px; right: -14%; top: -14%; }
 
   /* inspector: in-flow bottom sheet (collapsed = handle + tabs; opens to <= 48dvh, scrolls inside) */
   .ff-studio-inspector {

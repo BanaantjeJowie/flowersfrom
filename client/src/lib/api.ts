@@ -30,13 +30,26 @@ export class ApiError extends Error {
 
 export const api = {
   // auth
-  me: () => request<{ authenticated: boolean; username?: string }>('/api/auth/me'),
+  me: () => request<{ authenticated: boolean; username?: string; role?: 'owner' | 'member' }>('/api/auth/me'),
   status: () => request<{ hasAdmin: boolean }>('/api/auth/status'),
   setup: (username: string, password: string, setupToken: string) =>
     request<{ ok: boolean }>('/api/auth/setup', { method: 'POST', body: JSON.stringify({ username, password, setupToken }) }),
   login: (username: string, password: string) =>
-    request<{ ok: boolean }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
+    request<{ ok: boolean; username: string; role: 'owner' | 'member' }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
+  register: (token: string, username: string, password: string) =>
+    request<{ ok: boolean; username: string; role: 'owner' | 'member' }>('/api/auth/register', { method: 'POST', body: JSON.stringify({ token, username, password }) }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
+  updateAccount: (payload: { currentPassword: string; username?: string; newPassword?: string }) =>
+    request<{ ok: boolean; username: string; role: 'owner' | 'member'; changed: string[] }>('/api/auth/account', { method: 'PATCH', body: JSON.stringify(payload) }),
+
+  // users & invites (owner)
+  users: () => request<import('./types').UserSummary[]>('/api/users'),
+  deleteUser: (id: number) => request<{ ok: boolean }>(`/api/users/${id}`, { method: 'DELETE' }),
+  invites: () => request<import('./types').Invite[]>('/api/invites'),
+  createInvite: (note: string, expiresInDays: number) =>
+    request<import('./types').Invite>('/api/invites', { method: 'POST', body: JSON.stringify({ note, expiresInDays }) }),
+  revokeInvite: (id: number) => request<{ ok: boolean }>(`/api/invites/${id}/revoke`, { method: 'POST' }),
+  inviteInfo: (token: string) => request<import('./types').InviteInfo>(`/api/invites/${token}`),
 
   // catalog
   catalog: () => request<import('./types').Catalog>('/api/catalog'),

@@ -1,7 +1,7 @@
 // Dashboard: bouquet library with live illustrated previews.
 
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../App';
@@ -14,7 +14,7 @@ const NEUTRAL_COLORS: FlowerColors = { primary: '#e8a7b0', secondary: '#d98d99',
 
 export function DashboardPage(): ReactElement {
   const navigate = useNavigate();
-  const { username, signOut } = useAuth();
+  const { username, role, signOut } = useAuth();
   const [bouquets, setBouquets] = useState<BouquetSummary[] | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [q, setQ] = useState('');
@@ -91,7 +91,9 @@ export function DashboardPage(): ReactElement {
       <header className="ff-dash-header">
         <Logo size={36} />
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <span style={{ color: 'var(--ink-soft)', fontSize: 14 }}>{username}</span>
+          <Link to="/account" className="ff-btn ff-btn-ghost" title="Account settings, team & invites">
+            {username}{role === 'owner' ? ' · owner' : ''}
+          </Link>
           <button className="ff-btn ff-btn-ghost" onClick={() => { signOut(); navigate('/login'); }}>Sign out</button>
         </div>
       </header>

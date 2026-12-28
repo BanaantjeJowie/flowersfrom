@@ -8,6 +8,14 @@
 - First-run setup (`POST /api/auth/setup`) requires `ADMIN_SETUP_TOKEN` from the env and is refused (409) as soon as an admin exists. Without `ADMIN_SETUP_TOKEN` the endpoint is disabled entirely.
 - `POST /api/auth/login` rotates the session (`req.session.userId` assignment) to mitigate session fixation.
 
+## Multi-user & invites
+
+- Two roles: **owner** (first account) and **member** (invited). Roles live in the session and are re-read from the DB on every authenticated request (`requireAuth` loads the user; a deleted/deactivated account gets 401 immediately).
+- Invites: 24 random bytes (base64url) as the token, single-use (`accepted_at` set inside a conditional UPDATE so concurrent claims resolve to one winner), expiry 1–30 days, revocable. `POST /auth/register` only accepts a pending, unexpired, unrevoked token; the invite role is forced to `member`.
+- Owner-only endpoints (`/users*`, `/invites*`) are guarded by `requireOwner` (403 for members). You cannot delete the owner or your own account; deleting a member also removes their rows from `sessions`.
+- Password change and username change both require the current password (`PATCH /auth/account`). Usernames are unique; the old `POST /auth/password` endpoint is kept as an alias.
+- Bouquets are shared across the team (invite-only, trusted users); there is no per-user isolation.
+
 ## Input validation
 
 - All write endpoints validate with **zod**: hex-colour regex for every colour field (no `javascript:`/CSS injection), placement bounds (x/y 0–100, scale 0.3–3, rotation ±180, zIndex 0–200), max 80 flowers per bouquet, message length caps (2000), title 1–120.
