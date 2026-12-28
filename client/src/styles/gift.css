@@ -3,8 +3,11 @@
 .ff-gift-page {
   min-height: 100vh;
   display: grid;
+  /* a fixed 1fr column keeps items centred inside the PADDED content box;
+     an implicit auto column would size to the reveal width and overflow right */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: 20px;
+  padding: 16px;
 }
 
 .ff-gift-box-stage {
@@ -39,7 +42,7 @@
 .ff-gift-brand { opacity: 0.75; }
 
 .ff-gift-reveal {
-  width: min(560px, 94vw);
+  width: min(560px, 100%);
   display: grid;
   gap: 14px;
   justify-items: center;
@@ -90,6 +93,7 @@
 .ff-gift-error {
   min-height: 100vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   align-content: center;
   gap: 22px;

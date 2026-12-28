@@ -3,6 +3,7 @@
 .ff-login-page {
   min-height: 100vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 24px;
   position: relative;
