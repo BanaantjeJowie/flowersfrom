@@ -82,11 +82,11 @@ export function GiftExperience({
         play('chime');
       } else {
         play('untie');            // 0.00 ribbon slips off the box
-        play('rustle', 0.1);      // 0.10 wrapper crinkles
-        play('pop', 0.18);        // 0.18 lid leaves
-        play('whoosh', 0.28);     // 0.28 lid flying off
-        play('burst', 0.46);      // 0.46 petal + sparkle burst
-        play('bloom', 0.95);      // 0.95 warm swell into the reveal
+        play('rustle', 0.08);     // 0.08 wrapper crinkles
+        play('pop', 0.16);        // 0.16 lid leaves
+        play('whoosh', 0.26);     // 0.26 lid flying off
+        play('burst', 0.3);       // 0.30 petal + sparkle burst
+        play('bloom', 0.9);       // 0.90 warm swell into the reveal
         startMusic();
         const msgAt = REVEAL_AT + (1.3 + (snapshot.animation?.delay ?? 0) / 1000) * 1000;
         later(() => play('chime'), msgAt - 120);

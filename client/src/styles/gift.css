@@ -139,3 +139,114 @@
 .ff-gift-sound:hover { opacity: 1; color: var(--ink); transform: translateY(-1px); }
 .ff-gift-sound:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .ff-gift-sound[aria-pressed='true'] { color: var(--accent-text); }
+
+/* ------------------------------------------------------------------ gift box
+   SVG <g> groups are animated with CSS keyframes (framer-motion does not apply
+   transforms to motion.g reliably in this app). The <svg> gets .ff-box-open
+   when the box is tapped; `both` keeps the end state until replay removes it. */
+
+.ff-gift-box {
+  width: min(64vw, 340px);
+  user-select: none;
+  outline: none;
+}
+.ff-gift-box svg { display: block; overflow: visible; }
+.ff-gift-box .ff-bx-body,
+.ff-gift-box .ff-bx-ribbon,
+.ff-gift-box .ff-bx-bow,
+.ff-gift-box .ff-bx-lid,
+.ff-gift-box .ff-bx-tag,
+.ff-gift-box .ff-bx-shadow { transform-box: view-box; }
+
+/* shadow shrinks away */
+@keyframes ff-bx-shadow {
+  0% { opacity: 0.14; transform: none; }
+  40% { opacity: 0.12; transform: scaleX(0.92); }
+  100% { opacity: 0; transform: scaleX(0.66); }
+}
+.ff-box-open .ff-bx-shadow {
+  transform-origin: 120px 203px;
+  animation: ff-bx-shadow 1s ease-out both;
+}
+
+/* box body: squash, spring back */
+@keyframes ff-bx-squash {
+  0% { transform: none; }
+  20% { transform: translateY(3px) scale(1.035, 0.95); }
+  50% { transform: translateY(-2px) scale(0.985, 1.045); }
+  100% { transform: none; }
+}
+.ff-box-open .ff-bx-body {
+  transform-origin: 120px 200px;
+  animation: ff-bx-squash 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+/* body ribbon lifts away */
+@keyframes ff-bx-ribbon {
+  0% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(16px) scaleY(0.92); }
+}
+.ff-box-open .ff-bx-ribbon {
+  transform-origin: 120px 108px;
+  animation: ff-bx-ribbon 0.42s ease-in 0.04s both;
+}
+
+/* bow lets go */
+@keyframes ff-bx-bow {
+  0% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(0.15) rotate(24deg); }
+}
+.ff-box-open .ff-bx-bow {
+  transform-origin: 120px 84px;
+  animation: ff-bx-bow 0.3s ease-in both;
+}
+
+/* lid: pop with overshoot, hang for a beat, cartwheel off */
+@keyframes ff-bx-lid {
+  0% { transform: translate(0px, 0px) rotate(0deg); opacity: 1; }
+  16% { transform: translate(-2px, -30px) rotate(-4deg); opacity: 1; }
+  46% { transform: translate(5px, -74px) rotate(9deg); opacity: 1; }
+  100% { transform: translate(34px, -236px) rotate(-26deg); opacity: 0; }
+}
+.ff-box-open .ff-bx-lid {
+  transform-origin: 120px 100px;
+  animation: ff-bx-lid 1.15s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* gift tag swings */
+@keyframes ff-bx-tag {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(17deg); }
+  55% { transform: rotate(-12deg); }
+  80% { transform: rotate(5deg); }
+  100% { transform: rotate(0deg); }
+}
+.ff-box-open .ff-bx-tag {
+  transform-origin: 166px 120px;
+  animation: ff-bx-tag 1s ease-out both;
+}
+
+/* glow spilling above the rim */
+@keyframes ff-bx-glow {
+  0% { opacity: 0; transform: scaleY(0.35); }
+  18% { opacity: 1; }
+  60% { opacity: 0.7; transform: scaleY(1.15); }
+  100% { opacity: 0; transform: scaleY(1.4); }
+}
+.ff-bx-glow {
+  transform-box: view-box;
+  transform-origin: 120px 108px;
+  animation: ff-bx-glow 1.05s ease-out 0.1s both;
+}
+
+/* light rays fan out from the opening */
+@keyframes ff-bx-ray {
+  0% { opacity: 0; transform: scaleY(0); }
+  32% { opacity: 0.9; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.4); }
+}
+.ff-bx-ray {
+  transform-box: view-box;
+  transform-origin: 120px 106px;
+  animation: ff-bx-ray 0.8s ease-out both;
+}
