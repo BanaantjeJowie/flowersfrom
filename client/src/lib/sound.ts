@@ -4,7 +4,7 @@
 // lazily on the first user gesture (browsers block audio before that) and a
 // mute preference is remembered in localStorage ('ff-sound').
 
-export type Sfx = 'rustle' | 'untie' | 'pop' | 'whoosh' | 'burst' | 'chime' | 'bloom' | 'tick';
+export type Sfx = 'rustle' | 'untie' | 'pop' | 'whoosh' | 'burst' | 'chime' | 'bloom' | 'sparkle' | 'tick';
 
 const PREF_KEY = 'ff-sound';
 const BEAT = 0.42;
@@ -136,27 +136,35 @@ export function play(name: Sfx, delaySec = 0): void {
       noise(c, t, 0.42, 'bandpass', 500, 2600, 1.1, 0.1);
       break;
     }
-    case 'burst': {
-      // twinkly cluster of little bells
-      [1568, 2093, 2637, 3136, 2349].forEach((f, i) => {
-        tone(c, t + i * 0.055, f, 0.5, 0.07, 'sine', undefined, sfxBus, 0.5);
+    case 'sparkle': {
+      // glassy ping for the tap sparkle — C7 / D7 / F7 (F major pentatonic highs)
+      [2093.0, 2349.3, 2793.8].forEach((f, i) => {
+        tone(c, t + i * 0.045, f, 0.55, 0.045, 'sine', undefined, sfxBus, 0.5);
       });
-      noise(c, t, 0.3, 'highpass', 3000, 5000, 0.6, 0.04);
+      break;
+    }
+    case 'burst': {
+      // shimmering cascade of little bells in F major pentatonic (G6 C7 A6 D7 F6 F7 C7)
+      [1568.0, 2093.0, 1760.0, 2349.3, 1396.9, 2793.8, 2093.0].forEach((f, i) => {
+        tone(c, t + i * 0.05, f, 0.55, 0.05, 'sine', undefined, sfxBus, 0.45);
+      });
+      noise(c, t, 0.35, 'highpass', 3200, 5200, 0.6, 0.03);
       break;
     }
     case 'chime': {
-      // the message moment: F major bell arpeggio
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-        tone(c, t + i * 0.11, f, 1.8, 0.13, 'sine', undefined, sfxBus, 0.35);
+      // the message moment: F major arpeggio F5–A5–C6–F6, same key as the music loop
+      [698.46, 880.0, 1046.5, 1396.9].forEach((f, i) => {
+        tone(c, t + i * 0.11, f, 1.8, 0.12, 'sine', undefined, sfxBus, 0.35);
       });
       break;
     }
     case 'bloom': {
-      // warm swell as the bouquet appears
+      // warm F major pad swell as the bouquet appears
       tone(c, t, 174.61, 1.3, 0.09, 'triangle');
-      tone(c, t + 0.05, 261.63, 1.2, 0.06);
-      tone(c, t + 0.1, 349.23, 1.1, 0.045);
-      noise(c, t, 0.9, 'bandpass', 700, 200, 0.6, 0.04);
+      tone(c, t + 0.05, 220.0, 1.2, 0.06);
+      tone(c, t + 0.1, 261.63, 1.1, 0.045);
+      tone(c, t + 0.16, 349.23, 1.0, 0.035);
+      noise(c, t, 0.9, 'bandpass', 700, 200, 0.6, 0.035);
       break;
     }
     case 'tick': {
@@ -172,10 +180,10 @@ function scheduleChord(c: AudioContext, t: number, chordIdx: number): void {
   if (!musicBus) return;
   const chord = CHORDS[chordIdx % CHORDS.length];
   PATTERN.forEach((ni, k) => {
-    tone(c, t + k * BEAT, chord[ni], 1.15, 0.055, 'sine', undefined, musicBus, 0.26);
+    tone(c, t + k * BEAT, chord[ni], 1.15, 0.07, 'sine', undefined, musicBus, 0.26);
   });
   // soft bass pad
-  tone(c, t, chord[0] / 2, CHORD_DUR, 0.03, 'triangle', undefined, musicBus);
+  tone(c, t, chord[0] / 2, CHORD_DUR, 0.04, 'triangle', undefined, musicBus);
 }
 
 function haltMusicEngine(): void {

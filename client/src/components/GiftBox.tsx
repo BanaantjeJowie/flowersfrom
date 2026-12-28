@@ -2,43 +2,65 @@
 // The outer div keeps framer-motion for the idle bob / hover / tap feel; the SVG
 // groups (shadow, body, ribbon, bow, lid, tag) are animated by CSS keyframes in
 // gift.css, switched on by the .ff-box-open class (framer-motion does not apply
-// transforms to motion.g reliably here). The glow, rays and petal/sparkle burst
+// transforms to motion.g reliably here). The glow, rays and sparkle fountain
 // are mounted only while opening and use framer motion on plain ellipses/paths.
 //
 // Timeline (see GiftExperience for the matching sounds):
 //   0.00s  bow lets go · body ribbon lifts · box squashes & springs back
 //   0.10s  glow + rays spill above the rim
 //   0.16s  lid pops with overshoot, hangs for a beat, then cartwheels off
-//   0.17s  petal + sparkle burst with gravity arcs
+//   0.18s  sparkle fountain (stars, dots, crosses) twinkles out and drifts down
 
 import { motion } from 'framer-motion';
 import type { ReactElement } from 'react';
 
-const PETAL_COLORS = ['#f2d98c', '#f0b48f', '#e8a7b0', '#b9a3d1', '#a8bba2', '#fffdf8'];
-const PETALS: Array<{ dx: number; up: number; dn: number; rot: number; c: number; d: number; s: number }> = [
-  { dx: -58, up: 34, dn: 48, rot: -150, c: 2, d: 0.02, s: 1.0 },
-  { dx: 54, up: 30, dn: 54, rot: 130, c: 0, d: 0.06, s: 0.9 },
-  { dx: -22, up: 54, dn: 40, rot: -80, c: 4, d: 0.0, s: 0.85 },
-  { dx: 24, up: 58, dn: 34, rot: 95, c: 1, d: 0.03, s: 0.95 },
-  { dx: -80, up: 12, dn: 58, rot: -190, c: 3, d: 0.09, s: 0.8 },
-  { dx: 82, up: 10, dn: 60, rot: 180, c: 5, d: 0.1, s: 0.82 },
-  { dx: -42, up: 62, dn: 26, rot: -120, c: 2, d: 0.07, s: 0.7 },
-  { dx: 46, up: 64, dn: 22, rot: 110, c: 4, d: 0.11, s: 0.72 },
-  { dx: -6, up: 68, dn: 30, rot: -40, c: 0, d: 0.05, s: 0.66 },
-  { dx: 8, up: 72, dn: 24, rot: 50, c: 3, d: 0.12, s: 0.62 },
-  { dx: -68, up: 46, dn: 30, rot: -160, c: 5, d: 0.13, s: 0.58 },
-  { dx: 66, up: 48, dn: 28, rot: 150, c: 2, d: 0.14, s: 0.56 },
-  { dx: -34, up: 26, dn: 62, rot: -100, c: 1, d: 0.15, s: 0.66 },
-  { dx: 36, up: 24, dn: 64, rot: 120, c: 4, d: 0.16, s: 0.64 },
-];
-// teardrop petal, ~11 wide × 18 tall, local origin at its centre
-const PETAL_D = 'M0 9 C-3.9 5.6 -5.7 1.2 -4.9 -3.8 C-4.3 -6.9 -2 -8.7 0 -9.3 C2 -8.7 4.3 -6.9 4.9 -3.8 C5.7 1.2 3.9 5.6 0 9 Z';
+// sparkle palette: warm gold, candle white, blush, lilac mist, peach
+const SPARK_COLORS = ['#f6cf62', '#fffdf8', '#f7c9d3', '#e6d6f2', '#f8c9a4', '#f2d98c'];
+
+type Spark = { kind: 'star' | 'cross' | 'dot'; dx: number; up: number; dn: number; s: number; r: number; d: number; dur: number; c: number };
+
+// a fountain of 30 twinkles — 4-point stars (some hero-sized), plus sparkle
+// dots and little crosses — fanned out over the opening (deterministic layout)
+const SPARKS: Spark[] = (() => {
+  const list: Spark[] = [];
+  for (let i = 0; i < 30; i++) {
+    const f = (i * 0.6180339887) % 1;
+    const side = i % 2 === 0 ? -1 : 1;
+    const hero = i < 5;
+    const kind: Spark['kind'] = i % 8 === 3 ? 'cross' : i % 4 === 1 ? 'dot' : 'star';
+    const s = kind === 'dot'
+      ? 2.3 + (i % 3) * 0.8
+      : kind === 'cross'
+        ? 4.2 + (i % 3) * 1.4
+        : (hero ? 8 + (i % 3) * 1.6 : 3.2 + (i % 5) * 1.35);
+    list.push({
+      kind,
+      dx: side * (hero ? 22 + f * 40 : 9 + f * 78),
+      up: hero ? 46 + (i % 3) * 9 : 22 + ((i * 7) % 12) * 4.6,
+      dn: 8 + ((i * 5) % 6) * 6,
+      s,
+      r: (i % 2 === 0 ? 1 : -1) * (30 + ((i * 37) % 90)),
+      d: (i % 10) * 0.022,
+      dur: hero ? 1.35 : 0.95 + (i % 4) * 0.12,
+      c: hero ? (i % 2 === 0 ? 0 : 1) : i % SPARK_COLORS.length,
+    });
+  }
+  return list;
+})();
+
+// four-point twinkle of half-size s around the local origin
+function star4(s: number): string {
+  const k = s * 0.22;
+  return `M0 ${-s} L${k} ${-k} L${s} 0 L${k} ${k} L0 ${s} L${-k} ${k} L${-s} 0 L${-k} ${-k} Z`;
+}
+// thin "+" sparkle of half-size s
+function cross4(s: number): string {
+  const a = s * 0.85;
+  return `M0 ${-a} L0 ${a} M${-a} 0 L${a} 0`;
+}
 // twinkle positions around the bow (shown on the tap itself)
 const TAP_STARS: Array<[number, number, number]> = [
   [100, 74, 0], [140, 76, 0.05], [120, 60, 0.1], [86, 92, 0.08], [154, 92, 0.12], [120, 84, 0.03],
-];
-const SPARKS: Array<[number, number]> = [
-  [-46, -54], [54, -64], [-12, -86], [32, -32], [-72, -20], [76, -38], [4, -102], [-34, -72],
 ];
 const RAYS = [-38, -19, 0, 19, 38];
 
@@ -173,39 +195,39 @@ export function GiftBox({
           </g>
         </g>
 
-        {/* petal + sparkle burst (framer on plain ellipses/paths works fine) */}
+        {/* sparkle fountain out of the opening: twinkling stars, dots and crosses */}
         {live && (
           <g style={{ pointerEvents: 'none' }}>
-            {PETALS.map((p, i) => (
-              <motion.path
-                key={`p${i}`}
-                d={PETAL_D}
-                fill={PETAL_COLORS[p.c]}
-                stroke="#fffdf8"
-                strokeOpacity={0.4}
-                strokeWidth={0.55}
-                initial={{ x: 120, y: 106, opacity: 0, rotate: 0, scale: 0.34 * p.s }}
-                animate={{
-                  x: [120, 120 + p.dx * 0.78, 120 + p.dx * 1.1, 120 + p.dx * 1.12],
-                  y: [106, 106 - p.up * 1.08, 106 + p.dn * 0.78, 106 + p.dn * 1.05],
-                  opacity: [0, 1, 1, 0],
-                  // flutter: fast first turn, slow settle
-                  rotate: [0, p.rot * 0.42, p.rot * 0.82, p.rot * 1.12],
-                  scale: [0.34 * p.s, 1.15 * p.s, 1.08 * p.s, 0.9 * p.s],
-                }}
-                transition={{ duration: 1.35, delay: 0.17 + p.d, times: [0, 0.36, 0.72, 1], ease: 'easeOut' }}
-              />
-            ))}
-            {SPARKS.map(([dx, dy], i) => (
-              <motion.path
-                key={`s${i}`}
-                d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z"
-                fill={i % 2 === 0 ? '#f2d98c' : '#fffdf8'}
-                initial={{ x: 120, y: 100, opacity: 0, scale: 0.2, rotate: 0 }}
-                animate={{ x: 120 + dx, y: 100 + dy - 8, opacity: [0, 1, 0], scale: [0.2, 1.25, 0.6], rotate: 40 }}
-                transition={{ duration: 1.05, times: [0, 0.3, 1], delay: 0.2 + i * 0.05, ease: 'easeOut' }}
-              />
-            ))}
+            {SPARKS.map((p, i) => {
+              const anim = {
+                initial: { x: 120, y: 106, opacity: 0, rotate: 0, scale: 0.2 },
+                animate: {
+                  x: [120, 120 + p.dx * 0.5, 120 + p.dx * 0.86, 120 + p.dx * 0.97, 120 + p.dx, 120 + p.dx * 1.03],
+                  y: [106, 106 - p.up * 0.6, 106 - p.up * 0.95, 106 - p.up, 106 - p.up + p.dn * 0.45, 106 - p.up + p.dn],
+                  opacity: [0, 1, 0.4, 1, 0.65, 0],
+                  scale: [0.2, 0.82, 1.14, 0.86, 1, 0.45],
+                  rotate: [0, p.r * 0.25, p.r * 0.5, p.r * 0.7, p.r * 0.85, p.r],
+                },
+                transition: { duration: p.dur, delay: 0.18 + p.d, times: [0, 0.2, 0.4, 0.6, 0.8, 1], ease: 'easeOut' as const },
+              };
+              if (p.kind === 'dot') {
+                return <motion.circle key={`k${i}`} r={p.s} fill={SPARK_COLORS[p.c]} {...anim} />;
+              }
+              if (p.kind === 'cross') {
+                return <motion.path key={`k${i}`} d={cross4(p.s)} fill="none" stroke={SPARK_COLORS[p.c]} strokeWidth={1.35} strokeLinecap="round" {...anim} />;
+              }
+              return (
+                <motion.path
+                  key={`k${i}`}
+                  d={star4(p.s)}
+                  fill={SPARK_COLORS[p.c]}
+                  stroke="#fffdf8"
+                  strokeOpacity={p.c === 1 ? 0 : 0.45}
+                  strokeWidth={0.5}
+                  {...anim}
+                />
+              );
+            })}
           </g>
         )}
       </svg>

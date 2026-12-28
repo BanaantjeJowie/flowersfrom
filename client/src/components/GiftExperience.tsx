@@ -81,13 +81,14 @@ export function GiftExperience({
       if (reducedMotion) {
         play('chime');
       } else {
-        play('untie');            // 0.00 ribbon slips off the box
-        play('rustle', 0.08);     // 0.08 wrapper crinkles
-        play('pop', 0.16);        // 0.16 lid leaves
-        play('whoosh', 0.26);     // 0.26 lid flying off
-        play('burst', 0.3);       // 0.30 petal + sparkle burst
-        play('bloom', 0.9);       // 0.90 warm swell into the reveal
-        startMusic();
+        play('sparkle');          // 0.00 the tap sparkle at the bow
+        play('untie', 0.03);      // 0.03 ribbon slips off the box
+        play('rustle', 0.07);     // 0.07 wrapper crinkles
+        play('pop', 0.17);        // 0.17 lid leaves
+        play('whoosh', 0.24);     // 0.24 lid flying off
+        play('burst', 0.31);      // 0.31 sparkle cascade out of the opening
+        // music waits for the gift to actually open: it fades in with the bouquet
+        later(() => { play('bloom'); startMusic(); }, REVEAL_AT);
         const msgAt = REVEAL_AT + (1.3 + (snapshot.animation?.delay ?? 0) / 1000) * 1000;
         later(() => play('chime'), msgAt - 120);
       }
@@ -108,7 +109,8 @@ export function GiftExperience({
     const next = !soundOn;
     setSoundOn(next);
     setSoundEnabled(next);
-    if (next && audioLive && phase !== 'box') startMusic();
+    // music only plays once the bouquet is out; before that the reveal timer starts it
+    if (next && audioLive && phase === 'reveal') startMusic();
   };
 
   const blocks = useMemo(() => {
