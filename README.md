@@ -10,6 +10,16 @@ Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrang
 
 ---
 
+## Safari / iOS support
+
+Works in desktop Safari and on iPhone/iPad (iOS Safari **15.4+**; iOS 16+ recommended):
+- bundle & CSS compiled down to Safari 14 syntax (`build.target: ['es2020', 'safari14']`, `cssTarget: ['safari14']`) so older devices still parse it;
+- `100dvh` fallbacks after `100vh` on the gift / login / studio pages; `-webkit-backdrop-filter` alongside `backdrop-filter`;
+- iPhone safe areas (`env(safe-area-inset-*)`) on the gift page, login, dashboard header, studio toolbar, bottom sheet and mute button; `viewport-fit=cover` + web-app metas;
+- form controls render at 16px on touch devices (no iOS focus zoom), tap highlight removed, `touch-action: manipulation`;
+- sound: `webkitAudioContext` fallback, context created + resumed + unlocked **inside the tap** on the gift box, `navigator.audioSession.type = 'playback'` so music plays with the ring switch on (Safari 17+), music starts at the reveal from the already-running context;
+- clipboard calls are guarded (`navigator.clipboard?.writeText(...).catch`), no APIs missing in Safari (no `Array.at`/`Object.hasOwn`/`crypto.randomUUID` etc. in the client).
+
 ## Features
 
 | Area | What's there |

@@ -4,6 +4,13 @@
 
 html, body, #root { height: 100%; }
 
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+::selection { background: rgba(201, 116, 127, 0.22); }
+::-webkit-selection { background: rgba(201, 116, 127, 0.22); }
+/* no grey flash / double-tap zoom delay on iOS */
+a, button, [role='button'], input, select, textarea, label { -webkit-tap-highlight-color: transparent; }
+button, [role='button'], a { touch-action: manipulation; }
+
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -181,4 +188,9 @@ button { font-family: inherit; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* iOS Safari zooms the page when focusing a control under 16px — keep form controls at 16px on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .ff-input, .ff-select, .ff-textarea { font-size: 16px; }
 }

@@ -12,5 +12,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Vite 6's default target only covers Safari 16+; compile down so older
+    // iPhones/iPads (Safari 14/15) can load the bundle too
+    target: ['es2020', 'safari14'],
+    cssTarget: ['safari14'],
   },
 });

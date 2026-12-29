@@ -142,6 +142,7 @@ const MOODS: Record<SoundMood, MoodDef> = {
 const PREF_KEY = 'ff-sound';
 
 let ctx: AudioContext | null = null;
+let unlocked = false;
 let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
@@ -245,6 +246,12 @@ function ensure(): AudioContext | null {
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
   if (!ctx) {
+    // iOS Safari: ask for the "playback" audio session so the sounds & music
+    // play even when the ring/silent switch is on (no-op elsewhere)
+    try {
+      const sess = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+      if (sess && !sess.type) sess.type = 'playback';
+    } catch { /* older Safari */ }
     ctx = new AC();
     sfxBus = ctx.createGain();
     sfxBus.gain.value = 0.75;
@@ -257,7 +264,21 @@ function ensure(): AudioContext | null {
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state !== 'running') {
+    // must happen inside the tap/keypress gesture on iOS
+    void ctx.resume();
+    // iOS also wants something played during the gesture to unlock output
+    try {
+      if (!unlocked) {
+        unlocked = true;
+        const b = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = b;
+        src.connect(ctx.destination);
+        src.start(0);
+      }
+    } catch { /* ignore */ }
+  }
   return ctx;
 }
 

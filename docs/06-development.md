@@ -87,3 +87,10 @@ cd ~/flowersfrom && set -a && . ~/travel-hub/.env && set +a && python3 scripts/p
 
 - After changing behaviour, update: README feature rows + limitations, `docs/01` (workflow / what ships / handover), `docs/02` (data model, API, client map), `docs/04` (ops commands, troubleshooting), `docs/05` (security notes) and `docs/06` (code conventions and pitfalls) — then republish.
 - The handover checklist (architecture, paths, host, containers, URLs, storage, docs, Cloudflare, limitations) lives in `docs/01-overview.md`.
+
+## Safari / iOS compatibility notes
+
+- JS/CSS targets: `vite.config.ts` sets `build.target: ['es2020', 'safari14']` + `cssTarget: ['safari14']` (Vite 6's default only covers Safari 16+). Keep new client code free of APIs missing in Safari 15 (`crypto.randomUUID`, `Array.prototype.at`, `Object.hasOwn`, `structuredClone`, lookbehind regex) or transpile/polyfill them.
+- CSS: any `backdrop-filter` needs `-webkit-backdrop-filter` too; viewport heights pair `100vh` with `100dvh`; iPhone safe areas use `env(safe-area-inset-*)` (`viewport-fit=cover` is set in `index.html`); `@media (hover: none) and (pointer: coarse)` bumps form controls to 16px so iOS doesn't zoom on focus; `-webkit-tap-highlight-color` is cleared and buttons get `touch-action: manipulation`.
+- Audio (iOS): the `AudioContext` is created/resumed and unlocked (1-frame silent buffer) inside the gift-box tap; `webkitAudioContext` is the fallback; `navigator.audioSession.type = 'playback'` requests playback even when the ring switch is silenced. Never create the context on mount (iOS stays suspended).
+- CSS features that need Safari 16+ (`100cqw/100cqh` container units in the mobile studio canvas frame, `scrollbar-width`, `overscroll-behavior`) degrade gracefully on 15.4 (the frame falls back to percentage/`vh` sizing).
