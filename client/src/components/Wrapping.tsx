@@ -74,7 +74,7 @@ const TIES: Record<string, Tie> = {
   cone: { y: 36, half: 24, bow: 0.9, tail: 21 },
   wrap: { y: 42, half: 26, bow: 1.0, tail: 24 },
   basket: { y: 47.5, half: 22, bow: 0.76, tail: 17 },
-  none: { y: 72, half: 10.5, bow: 0.64, tail: 14 },
+  none: { y: 56, half: 10, bow: 0.72, tail: 16 },
 };
 
 export function Ribbon({ style, color, wrapping = 'cone' }: { style: string; color: string; wrapping?: string }): ReactElement | null {

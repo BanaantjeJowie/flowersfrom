@@ -55,9 +55,10 @@ export interface StemSpec {
 //   none  twine tie y_wrap 72 (TIES.none)  → y 73.6
 const CANVAS_ASPECT = 0.8; // W/H of the 4:5 canvas
 
-// unwrapped bunch: stems converge at the twine tie
+// unwrapped bunch: stems gather at the twine tie (TIES.none y 56 → 39 + 0.48*56 = 65.9)
+// and then fan out below it like cut stems of a hand-tied bunch
 export const STEM_BINDS: Record<string, { x: number; y: number }> = {
-  none: { x: 50, y: 73.6 },
+  none: { x: 50, y: 65.9 },
 };
 
 // the wrapping opening in canvas %: x span + rim y at a given x (just inside the paper)
@@ -171,7 +172,8 @@ export function Stems({
           txTarget = entryX;
           tyTarget = mouth.y(entryX);
         } else {
-          txTarget = tie.x;
+          // hand-tied bunch: gather near the twine tie (tight bundle, not one exact pixel)
+          txTarget = tie.x + clamp((bx - tie.x) * 0.1, -3.5, 3.5);
           tyTarget = tie.y;
         }
         const drop = tyTarget - by;
@@ -200,7 +202,17 @@ export function Stems({
           p2x = txTarget + (bx - txTarget) * 0.45;
           p2y = by - (by - tyTarget) * 0.75;
         }
-        const d = `M ${bx.toFixed(2)} ${by.toFixed(2)} C ${p1x.toFixed(2)} ${p1y.toFixed(2)}, ${p2x.toFixed(2)} ${p2y.toFixed(2)}, ${txTarget.toFixed(2)} ${tyTarget.toFixed(2)}`;
+        let d = `M ${bx.toFixed(2)} ${by.toFixed(2)} C ${p1x.toFixed(2)} ${p1y.toFixed(2)}, ${p2x.toFixed(2)} ${p2y.toFixed(2)}, ${txTarget.toFixed(2)} ${tyTarget.toFixed(2)}`;
+        if (!mouth) {
+          // below the tie the cut stems fan out again — each ending at its own
+          // length and a little outward, like a real tied bunch
+          const jig = ((s.index * 37) % 11) / 11; // deterministic 0..1 per stem
+          const endX = clamp(50 + (bx - 50) * 0.55 + (jig - 0.5) * 3, 38, 62);
+          const endY = Math.min(92, tyTarget + 9 + jig * 5 + Math.abs(endX - 50) * 0.15);
+          const c1y = tyTarget + (endY - tyTarget) * 0.45;
+          const c2y = tyTarget + (endY - tyTarget) * 0.68;
+          d += ` C ${txTarget.toFixed(2)} ${c1y.toFixed(2)}, ${endX.toFixed(2)} ${c2y.toFixed(2)}, ${endX.toFixed(2)} ${endY.toFixed(2)}`;
+        }
 
         // stroke width in the same units as the sprite's own stem (box units → % of canvas width)
         const width = Math.max(0.35, (prof.widthUnits / 100) * s.sizePct);
