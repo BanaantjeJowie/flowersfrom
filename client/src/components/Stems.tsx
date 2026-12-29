@@ -37,9 +37,10 @@ export interface StemSpec {
   rotation: number; // degrees
 }
 
-// Where the stems gather: at the wrapping's mouth (so they disappear into the
-// opening and never appear beside/below the paper), or at the twine tie of an
-// unwrapped hand-tied bunch.
+// Where the stems go: each stem simply continues downwards on its own line and
+// slips behind the wrapping at *its own point* along the opening — they do NOT
+// all fan into one point at the mouth (that reads as a knot in mid-air). Only an
+// unwrapped hand-tied bunch converges, at its twine tie (TIES.none → 73.6).
 //
 // Canvas mapping of the wrapping/ribbon layer (BouquetCanvas): a div at
 // left 20% / width 60% / top 24% / height 78%, holding a square SVG (viewBox
@@ -47,19 +48,34 @@ export interface StemSpec {
 // the canvas WIDTH = 0.6 * 0.8 = 48% of the canvas HEIGHT, centred vertically in
 // the 78%-tall layer. So:
 //   x_canvas = 20 + 0.60 * x_wrap
-//   y_canvas = 24 + (78 - 48) / 2 + 0.48 * y_wrap = 39 + 0.48 * y_wrap
-// (NOT 24 + 0.78*y_wrap — that was the earlier mistake: stems met in mid-air.)
-//   cone  mouth y_wrap 30                     → 39 + 14.4 = 53.4  (bind 53.7)
-//   wrap  top bulge (20,36) Q (50,26) (80,36) → centre y_wrap 31 → 53.9 (bind 54.4)
-//   basket rim y_wrap 44                      → 60.1 (bind 60.4)
-//   none  twine tie y_wrap 72 (TIES.none)     → 73.6
+//   y_canvas = 39 + 0.48 * y_wrap        (NOT 24 + 0.78 * y_wrap)
+//   cone  mouth  y_wrap 30, x_wrap 22..78  → y 53.4,  x 33.2..66.8
+//   wrap  top edge (20,36) Q (50,26) (80,36) → y_wrap = 36 - 20·t(1-t), t=(x_wrap-20)/60
+//   basket rim   y_wrap 44, x_wrap 24..76  → y 60.1,  x 34.4..65.6
+//   none  twine tie y_wrap 72 (TIES.none)  → y 73.6
 const CANVAS_ASPECT = 0.8; // W/H of the 4:5 canvas
+
+// unwrapped bunch: stems converge at the twine tie
 export const STEM_BINDS: Record<string, { x: number; y: number }> = {
-  cone: { x: 50, y: 53.7 },
-  wrap: { x: 50, y: 54.4 },
-  basket: { x: 50, y: 60.4 },
   none: { x: 50, y: 73.6 },
 };
+
+// the wrapping opening in canvas %: x span + rim y at a given x (just inside the paper)
+export interface StemMouth { x0: number; x1: number; y: (x: number) => number }
+export const STEM_MOUTHS: Record<string, StemMouth> = {
+  cone: { x0: 33.2, x1: 66.8, y: () => 53.9 },
+  wrap: {
+    x0: 32,
+    x1: 68,
+    y: (x) => {
+      const t = ((x - 20) / 0.6 - 20) / 60; // 0 at the left corner, 1 at the right
+      return 39 + 0.48 * (36 - 20 * t * (1 - t)) + 0.6;
+    },
+  },
+  basket: { x0: 34.4, x1: 65.6, y: () => 60.7 },
+};
+
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 // Sprites that draw their own stem: [attach y, stroke width, colour in the 100-box].
 // `color` omitted → the variant's `center` colour (the colour the sprite strokes its stem with).
@@ -110,7 +126,8 @@ export function Stems({
   wrapping?: string;
 }): ReactElement | null {
   if (stems.length === 0) return null;
-  const bind = STEM_BINDS[wrapping] ?? STEM_BINDS.cone;
+  const mouth = STEM_MOUTHS[wrapping];
+  const tie = STEM_BINDS.none;
   return (
     <svg
       viewBox="0 0 100 100"
@@ -132,47 +149,58 @@ export function Stems({
         const tx0 = -Math.sin(rad);
         const ty0 = Math.cos(rad) * CANVAS_ASPECT;
         const tl = Math.hypot(tx0, ty0) || 1;
-        const tx = tx0 / tl;
-        const ty = ty0 / tl;
+        const ax = ty0 / tl > 0.01 ? tx0 / tl : 0; // straight-down fallback
+        const ay = ty0 / tl > 0.01 ? ty0 / tl : 1;
 
-        const dx = bind.x - bx;
-        const dy = bind.y - by;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 1.5) return null;
+        // ---- where this stem enters the wrapping
+        let txTarget: number; let tyTarget: number;
+        if (mouth) {
+          const inset = (mouth.x1 - mouth.x0) * 0.05;
+          const lo = mouth.x0 + inset;
+          const hi = mouth.x1 - inset;
+          const rimNear = mouth.y(clamp(bx, lo, hi));
+          let entryX: number;
+          if (by < rimNear - 0.5) {
+            // follow the stalk down to the rim; enter where it actually gets there
+            entryX = clamp(bx + ax * ((rimNear - by) / ay), lo, hi);
+          } else {
+            // base already at/below the rim
+            if (bx > mouth.x0 + 4 && bx < mouth.x1 - 4) return null; // tucked behind the paper
+            entryX = clamp(bx, lo, hi);
+          }
+          txTarget = entryX;
+          tyTarget = mouth.y(entryX);
+        } else {
+          txTarget = tie.x;
+          tyTarget = tie.y;
+        }
+        const drop = tyTarget - by;
+        const offX = txTarget - bx;
+        if (Math.abs(offX) < 0.15 && Math.abs(drop) < 1.0) return null;
 
         let p1x: number; let p1y: number; let p2x: number; let p2y: number;
-        if (dy > 0) {
-          // base above the mouth: drop straight down along the element's own
-          // stem axis for most of the length, then arc into the bind point near
-          // the tie — so the stem reads as a straight stalk that bends at the
-          // bottom, not a hook at the flower base. Every control point stays
-          // at/above the bind line (convex hull), so the curve can never dip
-          // below the mouth and show beside or below the wrapping.
-          const ax = ty > 0.01 ? tx : 0; // fallback: straight down
-          const ay = ty > 0.01 ? ty : 1;
-          let tlen = dy * 0.62;
-          if (ay > 0.01) tlen = Math.min(tlen, (dy / ay) * 0.94);
-          tlen = Math.max(tlen, 0.4);
+        if (drop > 0) {
+          // straight drop along the element's own axis for most of the length,
+          // then a single gentle bend so it meets the rim/entry point; every
+          // control point stays at/above the entry y (convex hull ⇒ the stroke
+          // can never dip below the rim and show beside/below the wrapping)
+          let tlen = (drop * 0.62) / ay;
+          tlen = Math.max(0.4, Math.min(tlen, (drop / ay) * 0.94));
           p1x = bx + ax * tlen;
-          p1y = Math.min(bind.y, by + ay * tlen);
-          // approach the mouth from above, almost at its x — the bend lives down here
-          p2x = bind.x + (bx - bind.x) * 0.1;
-          p2y = Math.max(by + 0.5, bind.y - dy * 0.16);
+          p1y = Math.min(tyTarget, by + ay * tlen);
+          p2x = txTarget;
+          p2y = Math.max(by + 0.3, tyTarget - drop * 0.2);
         } else {
-          // base at/below the mouth line: either the element is tucked inside the
-          // paper (x within the mouth span → the whole stem is hidden behind the
-          // wrap) or it leans out beside the wrapping — then its stem rises from
-          // the base and slips behind the paper's side/rim. It never runs down
-          // along or below the wrapping.
+          // base at/below the rim but leaning out beside the paper: the stem
+          // rises from the base and slips behind the paper's side/rim
+          const dist = Math.hypot(offX, drop);
           const k = Math.min(3.5, dist * 0.3);
-          p1x = bx + tx * k;
-          p1y = by + ty * k;
-          p2x = bind.x + (bx - bind.x) * 0.55;
-          p2y = bind.y - Math.min(2.5, dist * 0.12);
-          // skip stems that would be fully behind the paper anyway
-          if (Math.abs(bx - bind.x) < 12) return null;
+          p1x = bx + ax * k;
+          p1y = by + ay * k;
+          p2x = txTarget + (bx - txTarget) * 0.45;
+          p2y = by - (by - tyTarget) * 0.75;
         }
-        const d = `M ${bx.toFixed(2)} ${by.toFixed(2)} C ${p1x.toFixed(2)} ${p1y.toFixed(2)}, ${p2x.toFixed(2)} ${p2y.toFixed(2)}, ${bind.x} ${bind.y}`;
+        const d = `M ${bx.toFixed(2)} ${by.toFixed(2)} C ${p1x.toFixed(2)} ${p1y.toFixed(2)}, ${p2x.toFixed(2)} ${p2y.toFixed(2)}, ${txTarget.toFixed(2)} ${tyTarget.toFixed(2)}`;
 
         // stroke width in the same units as the sprite's own stem (box units → % of canvas width)
         const width = Math.max(0.35, (prof.widthUnits / 100) * s.sizePct);
