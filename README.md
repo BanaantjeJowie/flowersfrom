@@ -6,7 +6,7 @@
 
 Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrange a bouquet in a visual studio — picking illustrated SVG flowers, background, vibe, wrapping, ribbon, message and message animation — then publish it as a unique link. The recipient opens the link (no account needed), taps a closed gift box, watches it burst open and the bouquet bloom in, followed by the personalised message.
 
-- **Production:** https://flowersfrom.banaantjejowie.com (Cloudflare Tunnel) https://flowersfrom.banaantjejowie.com
+- **Production:** https://flowersfrom.banaantjejowie.com (self-hosted, behind a Cloudflare Tunnel)
 - **Stack:** React 18 + TypeScript + Vite + Framer Motion (client) · Node 22 + Express + PostgreSQL 16 (API) · Docker Compose behind nginx
 - **Rendering:** strictly 2D — hand-illustrated SVG sprites, CSS layers, no WebGL/Three.js
 
@@ -96,7 +96,7 @@ flowersfrom/
 ## Architecture
 
 ```
-             HTTPS :443
+        HTTPS :443 (Cloudflare Tunnel)
                 │
         ┌───────▼────────┐   /api/*   ┌────────────────────┐
         │ flowersfrom-web │──────────▶│  flowersfrom-api   │
@@ -151,7 +151,7 @@ Or run everything with Docker: `docker compose up -d --build` (web on `APP_PORT`
 
 ## Production deployment
 
-Convention matches the other self-hosted projects: tarball deploy to `~/flowersfrom` on the host, data lives in the Docker volume `flowersfrom_db`.
+The app is self-hosted on a private Linux host: a tarball is extracted over the app directory and started with Docker Compose; data lives in the Docker volume `flowersfrom_db`. Host names, addresses, SSH details and credentials are kept out of this repository.
 
 ```bash
 # from the dev host
@@ -162,10 +162,10 @@ ssh <user>@<host> \
 ```
 
 - `.env` is created once by hand on the host (`chmod 600`) and is **not** part of the tarball.
-- **Public hostname (Cloudflare Tunnel, owner-managed):** `https://flowersfrom.banaantjejowie.com` → Public hostname → Service type **HTTP** → Service URL `https://flowersfrom.banaantjejowie.com` (same pattern as travel-hub :3100). The host `.env` sets `PUBLIC_BASE_URL=https://flowersfrom.banaantjejowie.com` and `COOKIE_SECURE=auto`. Share links are built when read, from `PUBLIC_BASE_URL` (snapshots store only the token), so every gift link in the UI flips to the new domain — nothing to re-publish. The LAN address keeps working for admin use.
+- **Public hostname (Cloudflare Tunnel, owner-managed):** `https://flowersfrom.banaantjejowie.com` → Public hostname → Service type **HTTP** → Service URL `http://<host>:<APP_PORT>`. The host `.env` sets `PUBLIC_BASE_URL=https://flowersfrom.banaantjejowie.com` and `COOKIE_SECURE=auto`. Share links are built when read, from `PUBLIC_BASE_URL` (snapshots store only the token), so every gift link in the UI flips to the new domain — nothing to re-publish.
 - Containers: `flowersfrom-db`, `flowersfrom-api`, `flowersfrom-web` (`docker compose ps`).
-- Smoke test: `ssh <user>@<host> 'python3 ~/flowersfrom/scripts/smoke-test.py'`.
-- Admin credentials for the initial account are stored on the host in `~/flowersfrom/ADMIN_LOGIN.txt` (600).
+- Smoke test: `python3 ~/flowersfrom/scripts/smoke-test.py` on the host.
+- Admin credentials for the initial account are stored on the host only (`chmod 600`), never in this repository.
 
 ### Backups / restore
 
@@ -195,7 +195,7 @@ Re-tar the project, scp to the host, extract over `~/flowersfrom`, run `docker c
 
 - **Bouquets are shared** across the team (every signed-in account sees and edits all bouquets); there is no per-user ownership or per-bouquet permission model.
 - **Invite-only accounts:** no self-service signup and no email delivery — the owner copies the invite link manually. There is no self-service "forgot password"; the owner resets a locked-out member with `docker compose exec api node dist/scripts/create-admin.js <username> <new-password>` (or on the Account page when the password is still known).
-- `~/flowersfrom/ADMIN_LOGIN.txt` on the host is a **snapshot** written at first setup: if the username/password is changed via the Account page the file goes stale (a note inside the file explains how to reset).
+- The host-side `ADMIN_LOGIN.txt` is a **snapshot** written at first setup: if the username/password is changed via the Account page the file goes stale (a note inside the file explains how to reset).
 - **Sound is synthesised in the browser** (WebAudio) — works offline with no assets, but there are no music/audio uploads or per-gift tracks.
 - **The gift page always renders in the light palette** (by design — the bouquet snapshot carries its own colours and message ink); the studio chrome, dashboard and account pages follow the light/dark theme.
 - Google Fonts is loaded from the public CDN (`fonts.googleapis.com`); offline deployments fall back to system serif/sans stacks.
@@ -212,8 +212,8 @@ Re-tar the project, scp to the host, extract over `~/flowersfrom`, run `docker c
 - `docs/05-security.md` — auth, sessions, invites, validation, output safety, exposure
 - `docs/06-development.md` — code map, conventions and gotchas (SVG animation pitfalls, sound kit, theming…)
 
-The same pages live in BookStack (book **Flowersfrom**, shelf *Projecten*). Republish after editing docs on the host:
+The same pages live in BookStack (book **Flowersfrom**, shelf *Projecten*). Republish after editing docs, on the host, with `BOOKSTACK_URL` and `BOOKSTACK_TOKEN` in the environment:
 
 ```bash
-ssh <user>@<host> 'cd ~/flowersfrom && set -a && . ~/travel-hub/.env && set +a && python3 scripts/publish-bookstack.py'
+python3 scripts/publish-bookstack.py
 ```
