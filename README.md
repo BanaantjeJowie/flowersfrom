@@ -1,3 +1,5 @@
+![Flowersfrom — a little bouquet, a lot of love](docs/img/banner.webp)
+
 # Flowersfrom
 
 > **A little bouquet, a lot of love.**
@@ -7,6 +9,25 @@ Flowersfrom is a self-hosted, interactive digital flower gift studio. You arrang
 - **Production:** https://flowersfrom.banaantjejowie.com (Cloudflare Tunnel) https://flowersfrom.banaantjejowie.com
 - **Stack:** React 18 + TypeScript + Vite + Framer Motion (client) · Node 22 + Express + PostgreSQL 16 (API) · Docker Compose behind nginx
 - **Rendering:** strictly 2D — hand-illustrated SVG sprites, CSS layers, no WebGL/Three.js
+
+---
+
+## Screenshots
+
+| Gift studio | Dashboard |
+| --- | --- |
+| ![Gift studio — arranging a bouquet](docs/img/studio.webp) | ![Dashboard — your bouquets](docs/img/dashboard.webp) |
+| Arrange flowers on the canvas, pick wrapping, ribbon, scene, vibe, text and music mood from the side panels, then publish. | Every bouquet with its live links; search, duplicate or delete. |
+
+| Gift page — closed box | Gift page — revealed bouquet |
+| --- | --- |
+| ![Gift page with the closed, tap-to-open gift box](docs/img/gift-closed.webp) | ![Gift page after opening the box — bouquet and message](docs/img/gift-open.webp) |
+| The recipient gets a link with an illustrated gift box — tap to open. | The box bursts open, the bouquet blooms in and the message appears. |
+
+| Mobile gift view | Sign in |
+| --- | --- |
+| <img src="docs/img/gift-mobile.webp" alt="Mobile gift view" width="240"> | ![Login page](docs/img/login.webp) |
+| Mobile-first gift experience (iPhone safe areas, 100dvh, iOS audio unlock). | Invite-only accounts with light/dark theme. |
 
 ---
 
